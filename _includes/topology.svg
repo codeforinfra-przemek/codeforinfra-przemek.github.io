@@ -21,14 +21,15 @@
     @media (prefers-reduced-motion:no-preference) {
       .fabric-art .fa-summary { display:none; }
       .fabric-art .fa-step { --timing:calc(6 * var(--slot)) linear calc(var(--step) * var(--slot)) infinite; }
-      .fabric-art .fa-caption { animation:fa-caption var(--timing); }
+      .fabric-art .fa-caption { animation:fa-caption var(--timing); animation-timing-function:step-end; }
       .fabric-art .fa-label { animation:fa-highlight var(--timing); }
       .fabric-art .fa-signal { animation:fa-travel var(--timing); }
       .fabric-art .fa-result { animation:var(--event) calc(6 * var(--slot)) linear infinite; }
     }
+    /* Switch captions without fading so a pause always leaves a readable step. */
     @keyframes fa-caption {
-      0%,16.66%,100% { opacity:0 }
-      1%,15.66% { opacity:1 }
+      0% { opacity:1 }
+      16.66666%,100% { opacity:0 }
     }
     @keyframes fa-highlight {
       0%,15% { fill:currentColor }
