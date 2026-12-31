@@ -1,10 +1,8 @@
 ---
-layout: default
-title: "Ansible desired state – controller configuration as code"
-permalink: /ansible-desired-state.html
+title: "Azure backup and recovery"
+tags: [Azure, old]
+published: false
 ---
-
-[← Back to index](/)
 
 # Azure Backup
 
@@ -15,10 +13,3 @@ permalink: /ansible-desired-state.html
 <img width="1361" height="808" alt="image" src="https://github.com/user-attachments/assets/fc1c0a11-c3a4-4dc5-ad28-615f332d70d2" />
 <img width="1390" height="819" alt="image" src="https://github.com/user-attachments/assets/f301d1b6-264d-420c-af7d-8c7c9a34a751" />
 <img width="1379" height="779" alt="image" src="https://github.com/user-attachments/assets/5a9f3569-5893-453d-8553-a484993c9abb" />
-
-
-
-
-
-
-

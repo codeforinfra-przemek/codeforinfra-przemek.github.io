@@ -9,4 +9,4 @@ highlighter: rouge
 kramdown:
   input: GFM
   hard_wrap: false
-exclude: [az104_automation.md, az_104_Identitiesandgovermance.md, az_104_backup_recovry.md, az_104_deployandmanageresources.md, az_104_impplementandmaintainstorage.md, az_104_monitoring.md, az_104_virtualnetwork.md, devops_cicd.md, devops_coreconcepts.md, devops_docker.md, devops_docker_deepdive.md, devops_git_deepdive.md, devops_sourcecontrol.md, devops_terraform.md, k8s_cluster.md, k8s_fundaments.md, k8s_instalation.md, k8s_manage_api_pods, k8s_managin_pods.md, k8s_managing_controllers_deploymants.md, k8s_network_services_ingress.md, k8s_storage_scheduling.md, k8s_workingwithcluster.md, _study, _templates, _checks, _preview, README.md, Gemfile, Gemfile.lock, vendor, node_modules]
+exclude: [_study, _templates, _checks, _preview, README.md, Gemfile, Gemfile.lock, vendor, node_modules]

@@ -1,11 +1,8 @@
 ---
-layout: default
-title: "Ansible desired state – controller configuration as code"
-permalink: /ansible-desired-state.html
+title: "Kubernetes storage and scheduling"
+tags: [Kubernetes, old]
+published: false
 ---
-
-[← Back to index](/)
-
 
 # Configuring and Managing Kubernetes Storage and Scheduling
 
@@ -433,9 +430,3 @@ Meaning:
 - whenUnsatisfiable: DoNotSchedule = if balanced placement is not possible, do not schedule extra pods
 - labelSelector app=webapp = rule applies to pods with label app=webapp
 ```
-
-
-
-
-
-

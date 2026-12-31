@@ -1,7 +1,7 @@
 ---
-layout: default
-title: "Devops CoreConcepts"
-permalink: /ansible-desired-state.html
+title: "Working with Terraform"
+tags: [DevOps, old]
+published: false
 ---
 
 # Working with Terraform
@@ -95,7 +95,7 @@ resource "docker_network" "ps_net" {
 
 volumes {
         container_path = "/etc/nginx/nginx.conf"
-        host_path = "/home/pslearner/src/nginx/nginx.conf"
+        host_path = "${path.root}/src/nginx/nginx.conf"
 }
 ``` 
 and `terraform apply --auto-approve` to avoide typing `yes`

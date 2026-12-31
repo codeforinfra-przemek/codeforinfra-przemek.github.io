@@ -1,11 +1,8 @@
 ---
-layout: default
-title: "Ansible desired state – controller configuration as code"
-permalink: /ansible-desired-state.html
+title: "Kubernetes networking, services and ingress"
+tags: [Kubernetes, old]
+published: false
 ---
-
-[← Back to index](/)
-
 
 # Configuring and Managing Kubernetes Networking, Services, and Ingress
 
@@ -20,8 +17,9 @@ permalink: /ansible-desired-state.html
 ```
 #1 - Investigating Kubernetes Networking
 #Log into our local cluster
-ssh aen@c1-cp1
-cd ~/content/course/02/demos
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/02/demos
 
 
 
@@ -35,7 +33,7 @@ kubectl apply -f Deployment.yaml
 
 
 #Get all Pods, we can see each Pod has a unique IP on the Pod Network.
-#Our Pod Network was defined in the first course and we chose 192.168.0.0/16
+#Our Pod Network was defined in the first course and we chose 192.0.2.0/16
 kubectl get pods -o wide
 
 
@@ -48,19 +46,19 @@ ip addr
 exit
 
 
-#For the Pod on c1-node1, let's find out how traffic gets from c1-cp1 to c1-node1 to get to that Pod.
+#For the Pod on worker-1.example.com, let's find out how traffic gets from control-plane.example.com to worker-1.example.com to get to that Pod.
 
-#Look at the annotations, specifically the annotation projectcalico.org/IPv4IPIPTunnelAddr: 192.168.19.64...your IP may vary
+#Look at the annotations, specifically the annotation projectcalico.org/IPv4IPIPTunnelAddr: 192.0.2.64...your IP may vary
 #Check out the Addresses: InternalIP, that's the real IP of the Node.
 # Pod IPs are allocated from the network Pod Network which is configurable in Calico, it's controlling the IP allocation.
 # Calico is using a tunnel interfaces to implement the Pod Network model. 
 # Traffic going to other Pods will be sent into the tunnel interface and directly to the Node running the Pod.
 # For more info on Calico's operations https://docs.projectcalico.org/reference/cni-plugin/configuration
-kubectl describe node c1-cp1 | more
+kubectl describe node control-plane.example.com | more
 
 
-#Let's see how the traffic gets to c1-node1 from c1-cp1
-#Via routes on the node, to get to c1-node1 traffic goes into tunl0/192.168.19.64...your IP may vary
+#Let's see how the traffic gets to worker-1.example.com from control-plane.example.com
+#Via routes on the node, to get to worker-1.example.com traffic goes into tunl0/192.0.2.64...your IP may vary
 #Calico handles the tunneling and sends the packet to the correct node to be send on into the Pod running on that Node based on the defined routes
 #Follow each route, showing how to get to the Pod IP, it will need to go to the tun0 interface.
 #There cali* interfaces are for each Pod on the Pod network, traffic destined for the Pod IP will have a 255.255.255.255 route to this interface.
@@ -68,16 +66,17 @@ kubectl get pods -o wide
 route
 
 
-#The local tunl0 is 192.168.19.64, packets destined for Pods running on c1-cp1 will be routed to this interface and get encapsulated
+#The local tunl0 is 192.0.2.64, packets destined for Pods running on control-plane.example.com will be routed to this interface and get encapsulated
 #Then send to the destination node for de-encapsulation.
 ip addr
 
 
-#Log into c1-node1 and look at the interfaces, there's tunl0 192.168.222.192...this is this node's tunnel interface
-ssh aen@c1-node1
+#Log into worker-1.example.com and look at the interfaces, there's tunl0 192.0.2.192...this is this node's tunnel interface
+
+# Connect to the appropriate lab machine before this step.
 
 
-#This tunl0 is the destination interface, on this Node its 192.168.222.192, which we saw on the route listing on c1-cp1
+#This tunl0 is the destination interface, on this Node its 192.0.2.192, which we saw on the route listing on control-plane.example.com
 ip addr
 
 
@@ -85,7 +84,7 @@ ip addr
 route
 
 
-#Exit back to c1-cp1
+#Exit back to control-plane.example.com
 exit
 
 
@@ -96,7 +95,7 @@ exit
 
 #Azure Kubernetes Service - kubenet
 #Get all Nodes and their IP information, INTERNAL-IP is the real IP of the Node
-kubectl config use-context 'CSCluster'
+kubectl config use-context 'example-cluster'
 
 
 #Let's deploy a basic workload, hello-world with 3 replicas.
@@ -128,8 +127,8 @@ route
 
 #In Azure, these routes are implemented as route tables assigned to the virtual machine's for your Nodes.
 #You'll find the routes implemented in the Resource Group as a Route Table assigned to the subnet the Nodes are on.
-#This is a link to my Azure account, your's will vary.
-#https://portal.azure.com/#@nocentinohotmail.onmicrosoft.com/resource/subscriptions/fd0c5e48-eea6-4b37-a076-0e23e0df74cb/resourceGroups/mc_kubernetes-cloud_cscluster_centralus/providers/Microsoft.Network/routeTables/aks-agentpool-89481420-routetable/overview
+# In the Azure portal, open the route table in your resource group.
+
 
 #Check out the eth0, actual Node interface IP, then cbr0 which is the bridge the Pods are attached to and 
 #has an IP on the Pod Network.
@@ -159,7 +158,7 @@ kubectl exec -it $PODNAME -- route
 
 #Delete the deployment in AKS, switch to the local cluster and delete the deployment too. 
 kubectl delete -f Deployment.yaml 
-kubectl config use-context kubernetes-admin@kubernetes
+kubectl config use-context example-context
 kubectl delete -f Deployment.yaml 
 
 ```
@@ -167,8 +166,9 @@ kubectl delete -f Deployment.yaml
 
 ### Configuring DNS:
 ```
-ssh aen@c1-cp1
-cd ~/content/course/02/demos
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/02/demos
 
 
 #1. Investigating the Cluster DNS Service
@@ -207,7 +207,7 @@ nslookup www.pluralsight.com $SERVICEIP
 nslookup www.centinosystems.com $SERVICEIP
 
 
-#On c1-cp1, let's put the default configuration back, using . forward /etc/resolv.conf 
+#On control-plane.example.com, let's put the default configuration back, using . forward /etc/resolv.conf 
 kubectl apply -f CoreDNSConfigDefault.yaml --namespace kube-system
 
 
@@ -241,7 +241,7 @@ kubectl get pods -o wide
 SERVICEIP=$(kubectl get service --namespace kube-system kube-dns -o jsonpath='{ .spec.clusterIP }')
 
 
-#For one of the pods replace the dots in the IP address with dashes for example 192.168.206.68 becomes 192-168-206-68
+#For one of the pods replace the dots in the IP address with dashes for example 192.0.2.68 becomes 192-168-206-68
 #We'll look at some additional examples of Service Discovery in the next module too.
 nslookup 192-168-206-[XX].default.pod.cluster.local $SERVICEIP
 
@@ -256,7 +256,7 @@ nslookup hello-world.default.svc.cluster.local $SERVICEIP
 kubectl delete -f Deployment.yaml
 
 
-#TODO for the viewer...you can use this technique to verify your DNS forwarder configuration from the first demo in this file. 
+# This also tests the DNS forwarder configuration from the first demo.
 #Recreate the custom configuration by applying the custom configmap defined in CoreDNSConfigCustom.yaml
 #Logging in CoreDNS will log the query, but not which forwarder it was sent to. 
 #We can use tcpdump to listen to the packets on the wire to see where the DNS queries are being sent to.
@@ -269,14 +269,16 @@ echo $DNSPODNODENAME
 
 #Let's log into THAT node running the dns pod and start a tcpdump to watch our dns queries in action.
 #Your interface (-i) name may be different
-ssh aen@$DNSPODNODENAME
+
+# Connect to the appropriate lab machine before this step.
 sudo tcpdump -i ens33 port 53 -n 
 
 
 #In a second terminal, let's test our DNS configuration from a pod to make sure we're using the configured forwarder.
 #When this pod starts, it will point to our cluster dns service.
 #Install dnsutils for nslookup and dig
-ssh aen@c1-cp1
+
+# Connect to the appropriate lab machine before this step.
 kubectl run -it --rm debian --image=debian
 apt-get update && apt-get install dnsutils -y
 
@@ -291,14 +293,14 @@ nslookup www.centinosystems.com
 
 #Switch back to our second terminal and review the tcpdump, confirming each query is going to the correct forwarder
 #Here is some example output...www.pluralsight.com is going to 1.1.1.1 and www.centinosystems.com is going to 9.9.9.9
-#172.16.94.13.63841 > 1.1.1.1.53: 24753+ A? www.pluralsight.com. (37)
-#172.16.94.13.42523 > 9.9.9.9.53: 29485+ [1au] A? www.centinosystems.com. (63)
+#192.0.2.13.63841 > 1.1.1.1.53: 24753+ A? www.pluralsight.com. (37)
+#192.0.2.13.42523 > 9.9.9.9.53: 29485+ [1au] A? www.centinosystems.com. (63)
 
 #Exit the tcpdump
 ctrl+c
 
 
-#Log out of the node, back onto c1-cp1
+#Log out of the node, back onto control-plane.example.com
 exit
 
 
@@ -306,7 +308,7 @@ exit
 exit
 
 
-#Exit out of our second SSH session and get a shell back on c1-cp1
+#Exit out of our second SSH session and get a shell back on control-plane.example.com
 exit
 ```
 
@@ -321,15 +323,16 @@ exit
 
 ### Service:
 ```
-ssh aen@c1-cp1
-cd ~/content/course/03/demos/
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/03/demos/
 
 #1 - Exposing and accessing applications with Services on our local cluster
 #ClusterIP
 
 #Imperative, create a deployment with one replica
 kubectl create deployment hello-world-clusterip \
-    --image=psk8s.azurecr.io/hello-app:1.0
+    --image=registry.example.com/hello-app:1.0
 
 
 #When creating a service, you can define a type, if you don't define a type, the default is ClusterIP
@@ -387,7 +390,7 @@ kubectl delete service hello-world-clusterip
 #2 - Creating a NodePort Service
 #Imperative, create a deployment with one replica
 kubectl create deployment hello-world-nodeport \
-    --image=psk8s.azurecr.io/hello-app:1.0
+    --image=registry.example.com/hello-app:1.0
 
 
 #When creating a service, you can define a type, if you don't define a type, the default is ClusterIP
@@ -413,10 +416,10 @@ kubectl get pods -o wide
 
 #And we can access the service by hitting the node port on ANY node in the cluster on the Node's Real IP or Name.
 #This will forward to the cluster IP and get load balanced to a Pod. Even if there is only one Pod.
-curl http://c1-cp1:$NODEPORT
-curl http://c1-node1:$NODEPORT
-curl http://c1-node2:$NODEPORT
-curl http://c1-node3:$NODEPORT
+curl http://control-plane.example.com:$NODEPORT
+curl http://worker-1.example.com:$NODEPORT
+curl http://worker-2.example.com:$NODEPORT
+curl http://worker-3.example.com:$NODEPORT
 
 
 #And a Node port service is also listening on a Cluster IP, in fact the Node Port traffic is routed to the ClusterIP
@@ -434,12 +437,12 @@ kubectl delete deployment hello-world-nodeport
 #3 - Creating LoadBalancer Services in Azure or any cloud
 #Switch contexts into AKS, we created this cluster together in 'Kubernetes Installation and Configuration Fundamentals'
 #I've added a script to create a GKE and AKS cluster this course's downloads.
-kubectl config use-context 'CSCluster'
+kubectl config use-context 'example-cluster'
 
 
 #Let's create a deployment
 kubectl create deployment hello-world-loadbalancer \
-    --image=psk8s.azurecr.io/hello-app:1.0
+    --image=registry.example.com/hello-app:1.0
 
 
 #When creating a service, you can define a type, if you don't define a type, the default is ClusterIP
@@ -468,12 +471,12 @@ kubectl delete service hello-world-loadbalancer
 
 
 #Let's switch back to our local cluster
-kubectl config use-context kubernetes-admin@kubernetes
+kubectl config use-context example-context
 
 
 
 #Declarative examples
-kubectl config use-context kubernetes-admin@kubernetes
+kubectl config use-context example-context
 kubectl apply -f service-hello-world-clusterip.yaml
 kubectl get service
 
@@ -485,14 +488,14 @@ kubectl get service
 
 
 #Switch contexts to Azure to create a cloud load balancer
-kubectl config use-context 'CSCluster'
+kubectl config use-context 'example-cluster'
 kubectl apply -f service-hello-world-loadbalancer.yaml
 kubectl get service
 
 
 #Clean up these resources
 kubectl delete -f service-hello-world-loadbalancer.yaml
-kubectl config use-context kubernetes-admin@kubernetes
+kubectl config use-context example-context
 kubectl delete -f service-hello-world-nodeport.yaml
 kubectl delete -f service-hello-world-clusterip.yaml
 
@@ -504,8 +507,9 @@ kubectl delete -f service-hello-world-clusterip.yaml
 <img width="1349" height="773" alt="image" src="https://github.com/user-attachments/assets/e840410d-41f4-4d18-9bc7-0e57e66d418c" />
 
 ```
-ssh aen@c1-cp1
-cd ~/content/course/03/demos/
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/03/demos/
 
 
 #Service Discovery
@@ -513,7 +517,7 @@ cd ~/content/course/03/demos/
 
 #Let's create a deployment in the default namespace
 kubectl create deployment hello-world-clusterip \
-    --image=psk8s.azurecr.io/hello-app:1.0
+    --image=registry.example.com/hello-app:1.0
 
 
 #Let's create a deployment in the default namespace
@@ -537,7 +541,7 @@ kubectl create namespace ns1
 
 #Let's create a deployment with the same name as the first one, but in our new namespace
 kubectl create deployment hello-world-clusterip --namespace ns1 \
-    --image=psk8s.azurecr.io/hello-app:1.0
+    --image=registry.example.com/hello-app:1.0
 
 
 kubectl expose deployment hello-world-clusterip --namespace ns1 \
@@ -597,8 +601,9 @@ kubectl delete namespace ns1
 <img width="646" height="344" alt="image" src="https://github.com/user-attachments/assets/ba74a27e-e9b1-45cd-ab0f-9dbb8a98a3d4" />
 
 ```
-ssh aen@c1-cp1
-cd ~/content/course/04/demos/
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/04/demos/
 
 #Check out 1-ingress-loadbalancer.sh for the cloud demos
 
@@ -611,7 +616,7 @@ https://kubernetes.github.io/ingress-nginx/deploy/
 
 #Bare-metal: On our on prem cluster: Bare Metal (NodePort)
 #Let's make sure we're in the right context and deploy the manifest for the Ingress Controller found in the link just above (around line 9).
-kubectl config use-context kubernetes-admin@kubernetes
+kubectl config use-context example-context
 kubectl apply -f ./baremetal/deploy.yaml
 
 
@@ -636,7 +641,7 @@ kubectl describe ingressclasses nginx
 #Demo 2 - Single Service
 #Create a deployment, scale it to 2 replicas and expose it as a serivce. 
 #This service will be ClusterIP and we'll expose this service via the Ingress.
-kubectl create deployment hello-world-service-single --image=psk8s.azurecr.io/hello-app:1.0
+kubectl create deployment hello-world-service-single --image=registry.example.com/hello-app:1.0
 kubectl scale deployment hello-world-service-single --replicas=2
 kubectl expose deployment hello-world-service-single --port=80 --target-port=8080 --type=ClusterIP
 
@@ -670,8 +675,8 @@ curl http://$INGRESSNODEPORTIP:$NODEPORT
 
 #Demo 3 - Multiple Services with path based routing
 #Let's create two additional services
-kubectl create deployment hello-world-service-blue --image=psk8s.azurecr.io/hello-app:1.0
-kubectl create deployment hello-world-service-red  --image=psk8s.azurecr.io/hello-app:1.0
+kubectl create deployment hello-world-service-blue --image=registry.example.com/hello-app:1.0
+kubectl create deployment hello-world-service-red  --image=registry.example.com/hello-app:1.0
 
 kubectl expose deployment hello-world-service-blue --port=4343 --target-port=8080 --type=ClusterIP
 kubectl expose deployment hello-world-service-red  --port=4242 --target-port=8080 --type=ClusterIP

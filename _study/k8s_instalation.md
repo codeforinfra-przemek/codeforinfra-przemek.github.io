@@ -1,10 +1,13 @@
-<img width="1373" height="215" alt="image" src="https://github.com/user-attachments/assets/fb2a1b41-35f8-4d72-937a-1b34331aabfd" /><img width="1377" height="214" alt="image" src="https://github.com/user-attachments/assets/f90a2772-517d-46c1-8e35-72a7a76d274c" /><img width="950" height="221" alt="image" src="https://github.com/user-attachments/assets/448f5c94-6b26-416a-b9d3-62892c89f18d" />---
-layout: default
-title: "Ansible desired state – controller configuration as code"
-permalink: /ansible-desired-state.html
+---
+title: "Kubernetes installation and configuration"
+tags: [Kubernetes, old]
+published: false
 ---
 
-[← Back to index](/)
+<img width="1373" height="215" alt="image" src="https://github.com/user-attachments/assets/fb2a1b41-35f8-4d72-937a-1b34331aabfd" />
+<img width="1377" height="214" alt="image" src="https://github.com/user-attachments/assets/f90a2772-517d-46c1-8e35-72a7a76d274c" />
+<img width="950" height="221" alt="image" src="https://github.com/user-attachments/assets/448f5c94-6b26-416a-b9d3-62892c89f18d" />
+
 
 
 # Kubernetes Installation and Configuration Fundamentals
@@ -145,17 +148,18 @@ sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
 sudo chown $(id -u):$(id -g) $HOME/.kube/config
 
 kubectl apply -f calico.yaml
-kubeadm join 172.16.94.10:6443 \
-  --token i0pr88.pbid2af0071xhuo1 \
+kubeadm join "$CONTROL_PLANE_HOST":6443 \
+  --token "$KUBEADM_TOKEN" \
   --discovery-token-ca-cert-hash \
-  sha256:9a56f13bbae1f77e3a01fecc2bf8c59e6977d9c71c2d3482b988fa47767353d7
+  "sha256:$KUBEADM_CA_HASH"
 ```
 
 ### demo:
 ```
 #0 - Creating a Cluster
 # Log into our control plane node
-ssh aen@c1-cp1
+
+# Connect to the appropriate lab machine before this step.
 
 #Create our kubernetes cluster, specify a pod network range matching that in calico.yaml!
 #Only on the Control Plane Node, download the yaml files for the pod network.
@@ -191,18 +195,18 @@ kubectl get pods --all-namespaces
 
 #Gives you output over time, rather than repainting the screen on each iteration.
 kubectl get pods --all-namespaces --watch
-aen@c1-cp1:~$ kubectl get pods --all-namespaces
+control-plane.example.com:~$ kubectl get pods --all-namespaces
 NAMESPACE     NAME                                       READY   STATUS              RESTARTS   AGE
 kube-system   calico-kube-controllers-57758d645c-59fj6   0/1     ContainerCreating   0          27s
 kube-system   calico-node-fl9h7                          0/1     Running             0          27s
 kube-system   coredns-76f75df574-pr547                   0/1     ContainerCreating   0          3m57s
 kube-system   coredns-76f75df574-stc84                   0/1     ContainerCreating   0          3m57s
-kube-system   etcd-c1-cp1                                1/1     Running             0          4m3s
-kube-system   kube-apiserver-c1-cp1                      1/1     Running             0          4m3s
-kube-system   kube-controller-manager-c1-cp1             1/1     Running             0          4m3s
+kube-system   etcd-control-plane.example.com                                1/1     Running             0          4m3s
+kube-system   kube-apiserver-control-plane.example.com                      1/1     Running             0          4m3s
+kube-system   kube-controller-manager-control-plane.example.com             1/1     Running             0          4m3s
 kube-system   kube-proxy-wvtm8                           1/1     Running             0          3m57s
-kube-system   kube-scheduler-c1-cp1                      1/1     Running             0          4m3s
-aen@c1-cp1:~$
+kube-system   kube-scheduler-control-plane.example.com                      1/1     Running             0          4m3s
+control-plane.example.com:~$
 
 #Gives you output over time, rather than repainting the screen on each iteration.
 kubectl get pods --all-namespaces --watch
@@ -233,8 +237,9 @@ ls /etc/kubernetes
 
 ### Demo: adding nodes to claster
 ```
-#For this demo ssh into c1-node1
-ssh aen@c1-node1
+#For this demo connect to worker-1.example.com
+
+# Connect to the appropriate lab machine before this step.
 
 #Disable swap, swapoff then edit your fstab removing any entry for swap partitions
 #You can recover the space with fdisk. You may want to reboot to ensure your config is ok.
@@ -325,14 +330,15 @@ sudo systemctl status containerd.service
 #COPY THIS INTO YOUR CLIPBOARD
 kubeadm token create --print-join-command
 
-#Back on the worker node c1-node1, using the Control Plane Node (API Server) IP address or name, the token and the cert has, ...
-ssh aen@c1-node1
-#PASTE_JOIN_COMMAND_HERE be sure to add sudo
-sudo kubeadm join 172.16.94.10:6443 \
-  --token km25f3.q19pwleiisqzkhoo \
-  --discovery-token-ca-cert-hash sha256:f1c5a8de4018095eb938b189ef6d687b8e68e55db59ef7acdcf12c71a8fa5adf
+#Back on the worker node worker-1.example.com, using the Control Plane Node (API Server) IP address or name, the token and the cert has, ...
 
-#Log out of c1-node1 and back on to c1-cp1
+# Connect to the appropriate lab machine before this step.
+#PASTE_JOIN_COMMAND_HERE be sure to add sudo
+sudo kubeadm join "$CONTROL_PLANE_HOST":6443 \
+  --token "$KUBEADM_TOKEN" \
+  --discovery-token-ca-cert-hash "sha256:$KUBEADM_CA_HASH"
+
+#Log out of worker-1.example.com and back on to control-plane.example.com
 exit
 #Back on Control Plane Node, this will say NotReady until the networking pod is created on the new node.
 #Has to schedule the pod, then pull the container.
@@ -344,7 +350,7 @@ kubectl get pods --all-namespaces --watch
 <img width="1406" height="742" alt="image" src="https://github.com/user-attachments/assets/9d6d1291-4dd2-4784-8311-57b70199481d" />
 
 ```bash
-# This demo will be run from c1-cp1 since kubectl is already installed there.
+# This demo will be run from control-plane.example.com since kubectl is already installed there.
 # This can be run from any system that has the Azure CLI client installed.
 
 #Ensure Azure CLI command line utilitles are installed
@@ -366,16 +372,16 @@ az login
 az account set --subscription "Demonstration Account"
 
 #Create a resource group for the serivces we're going to create
-az group create --name "Kubernetes-Cloud" --location centralus
+az group create --name "example-group" --location centralus
 
 #Let's get a list of the versions available to us
 az aks get-versions --location centralus -o table
 
 #Let's create our AKS managed cluster. Use --kubernetes-version to specify a version.
 az aks create \
-  --resource-group "Kubernetes-Cloud" \
+  --resource-group "example-group" \
   --generate-ssh-keys \
-  --name CSCluster \
+  --name example-cluster \
   --node-count 3  #default Node count is 3
 
 #If needed, we can download and install kubectl on our local system.
@@ -383,17 +389,17 @@ az aks install-cli
 
 #Get our cluster credentials and merge the configuration into our existing config file.
 #This will allow us to connect to this system remotely using certificate based user authentication.
-az aks get-credentials --resource-group "Kubernetes-Cloud" --name CSCluster
+az aks get-credentials --resource-group "example-group" --name example-cluster
 
 #Get our cluster credentials and merge the configuration into our existing config file.
 #This will allow us to connect to this system remotely using certificate based user authentication.
-az aks get-credentials --resource-group "Kubernetes-Cloud" --name CSCluster
+az aks get-credentials --resource-group "example-group" --name example-cluster
 
 #List our currently available contexts
 kubectl config get-contexts
 
 #set our current context to the Azure context
-kubectl config use-context CSCluster
+kubectl config use-context example-cluster
 
 #run a command to communicate with our cluster.
 kubectl get nodes
@@ -403,7 +409,7 @@ kubectl get nodes
 kubectl get pods --all-namespaces
 
 #Let's set to the kubectl context back to our local custer
-kubectl config use-context kubernetes-admin@kubernetes
+kubectl config use-context example-context
 ```
 
 ## Certified Kubernetes Administrator: Using kubeadm to Install a Basic Cluster
@@ -418,7 +424,8 @@ package installation container d"
 #   5. Take snapshots prior to installation, this way you can install 
 #       and revert to snapshot if needed
 #
-ssh aen@c1-cp1
+
+# Connect to the appropriate lab machine before this step.
 
 
 #0 - Disable swap, swapoff then edit your fstab removing any entry for swap partitions
@@ -527,7 +534,8 @@ create control plane:
 ```
 #0 - Creating a Cluster
 # Log into our control plane node
-ssh aen@c1-cp1
+
+# Connect to the appropriate lab machine before this step.
 
 
 #Create our kubernetes cluster, specify a pod network range matching that in calico.yaml! 
@@ -604,8 +612,9 @@ ls /etc/kubernetes
 ```
 creat nodes:
 ```
-#For this demo ssh into c1-node1
-ssh aen@c1-node1
+#For this demo connect to worker-1.example.com
+
+# Connect to the appropriate lab machine before this step.
 
 
 #Disable swap, swapoff then edit your fstab removing any entry for swap partitions
@@ -706,7 +715,7 @@ sudo systemctl status kubelet.service
 sudo systemctl status containerd.service 
 
 
-#Log out of c1-node1 and back on to c1-cp1
+#Log out of worker-1.example.com and back on to control-plane.example.com
 exit
 
 
@@ -716,16 +725,17 @@ exit
 kubeadm token create --print-join-command
 
 
-#Back on the worker node c1-node1, using the Control Plane Node (API Server) IP address or name, the token and the cert has, let's join this Node to our cluster.
-ssh aen@c1-node1
+#Back on the worker node worker-1.example.com, using the Control Plane Node (API Server) IP address or name, the token and the cert has, let's join this Node to our cluster.
+
+# Connect to the appropriate lab machine before this step.
 
 
 #PASTE_JOIN_COMMAND_HERE be sure to add sudo
-sudo kubeadm join 172.16.94.10:6443 \
-  --token yn8tkx.f5ssw0qn1ycqskt2 \
-  --discovery-token-ca-cert-hash sha256:66ff307c46617ca400060e54b0db58f1597419f0a54bd971ed074b1a12067ee0 
+sudo kubeadm join "$CONTROL_PLANE_HOST":6443 \
+  --token "$KUBEADM_TOKEN" \
+  --discovery-token-ca-cert-hash "sha256:$KUBEADM_CA_HASH" 
 
-#Log out of c1-node1 and back on to c1-cp1
+#Log out of worker-1.example.com and back on to control-plane.example.com
 exit
 
 
@@ -742,9 +752,7 @@ kubectl get pods --all-namespaces --watch
 kubectl get nodes
 
 
-#GO BACK TO THE TOP AND DO THE SAME FOR c1-node2 and c1-node3
-#Just SSH into c1-node2 and c1-node3 and run the commands again.
+#GO BACK TO THE TOP AND DO THE SAME FOR worker-2.example.com and worker-3.example.com
+#Just SSH into worker-2.example.com and worker-3.example.com and run the commands again.
 
 ```
-
-

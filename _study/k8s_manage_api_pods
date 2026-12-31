@@ -1,17 +1,21 @@
-<img width="1373" height="215" alt="image" src="https://github.com/user-attachments/assets/fb2a1b41-35f8-4d72-937a-1b34331aabfd" /><img width="1377" height="214" alt="image" src="https://github.com/user-attachments/assets/f90a2772-517d-46c1-8e35-72a7a76d274c" /><img width="950" height="221" alt="image" src="https://github.com/user-attachments/assets/448f5c94-6b26-416a-b9d3-62892c89f18d" />---
-layout: default
-title: "Ansible desired state – controller configuration as code"
-permalink: /ansible-desired-state.html
+---
+title: "Managing the Kubernetes API server and pods"
+tags: [Kubernetes, old]
+published: false
 ---
 
-[← Back to index](/)
+<img width="1373" height="215" alt="image" src="https://github.com/user-attachments/assets/fb2a1b41-35f8-4d72-937a-1b34331aabfd" />
+<img width="1377" height="214" alt="image" src="https://github.com/user-attachments/assets/f90a2772-517d-46c1-8e35-72a7a76d274c" />
+<img width="950" height="221" alt="image" src="https://github.com/user-attachments/assets/448f5c94-6b26-416a-b9d3-62892c89f18d" />
+
 
 # Managing the Kubernetes API Server and Pods
 
 ## api objects:
 ```
-ssh aen@c1-cp1
-cd ~/content/course/02/demos
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/02/demos
 
 
 #API Discovery
@@ -20,10 +24,10 @@ kubectl config get-contexts
 
 
 #Change our context if needed by specifying the Name
-kubectl config use-context kubernetes-admin@kubernetes
+kubectl config use-context example-context
 
 
-#Get information about the API Server for our current context, which should be kubernetes-admin@kubernetes
+#Get information about the API Server for our current context, which should be example-context
 kubectl cluster-info
 
 
@@ -200,7 +204,7 @@ cp ~/.kube/config  ~/.kube/config.ORIG
 #Make an edit to our username changing user: kubernetes-admin to user: kubernetes-admin1
 vi ~/.kube/config
 
-#Try to access our cluster, and we see GET https://172.16.94.10:6443/api?timeout=32s 403 Forbidden in 5 milliseconds
+#Try to access our cluster, and we see GET https://"$CONTROL_PLANE_HOST":6443/api?timeout=32s 403 Forbidden in 5 milliseconds
 #Enter in incorrect information for username and password
 kubectl get pods -v 6
 
@@ -227,8 +231,9 @@ kubectl delete pod hello-world
 
 ## Namespaces:
 ```
-ssh aen@c1-cp1
-cd ~/content/course/03/demos
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/03/demos
 
 #Get a list of all the namespaces in our cluster
 kubectl get namespaces
@@ -272,7 +277,7 @@ kubectl apply -f deployment.yaml
 
 #Creating a resource imperatively...the generator parameter is deprecated and removed from the demo. 
 kubectl run hello-world-pod \
-    --image=psk8s.azurecr.io/hello-app:1.0 \
+    --image=registry.example.com/hello-app:1.0 \
     --namespace playground1
 
 #Where are the pods?
@@ -304,9 +309,10 @@ kubectl get all --all-namespaces
 ```
 ## Labels:
 ```
-#Demo requires nodes c1-cp1, c1-node1, c1-node2 and c1-node3
-ssh aen@c1-cp1
-cd ~/content/course/03/demos
+#Demo requires nodes control-plane.example.com, worker-1.example.com, worker-2.example.com and worker-3.example.com
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/03/demos
 
 #Create a collection of pods with labels assinged to each
 more CreatePodsWithLabels.yaml
@@ -413,8 +419,8 @@ kubectl delete pod PASTE_POD_NAME_HERE
 kubectl get nodes --show-labels 
 
 #Label our nodes with something descriptive
-kubectl label node c1-node2 disk=local_ssd
-kubectl label node c1-node3 hardware=local_gpu
+kubectl label node worker-2.example.com disk=local_ssd
+kubectl label node worker-3.example.com hardware=local_gpu
 
 #Query our labels to confirm.
 kubectl get node -L disk,hardware
@@ -428,8 +434,8 @@ kubectl get node -L disk,hardware
 kubectl get pods -o wide
 
 #Clean up when we're finished, delete our labels and Pods
-kubectl label node c1-node2 disk-
-kubectl label node c1-node3 hardware-
+kubectl label node worker-2.example.com disk-
+kubectl label node worker-3.example.com hardware-
 kubectl delete pod nginx-pod
 kubectl delete pod nginx-pod-gpu
 kubectl delete pod nginx-pod-ssd

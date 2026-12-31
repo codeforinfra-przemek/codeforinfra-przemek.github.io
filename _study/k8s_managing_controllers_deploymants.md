@@ -1,11 +1,8 @@
 ---
-layout: default
-title: "Ansible desired state – controller configuration as code"
-permalink: /ansible-desired-state.html
+title: "Kubernetes controllers and deployments"
+tags: [Kubernetes, old]
+published: false
 ---
-
-[← Back to index](/)
-
 
 # Managing Kubernetes Controllers and Deployments
 
@@ -15,8 +12,9 @@ permalink: /ansible-desired-state.html
 <img width="915" height="653" alt="image" src="https://github.com/user-attachments/assets/e9855951-285f-4eaf-95ac-93c7868876a1" />
 ```
 #Log into the Control Plane Node to drive these demos.
-ssh aen@c1-cp1
-cd ~/content/course/02/demos
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/02/demos
 
 
 #Demo 1 - Examining System Pods and their Controllers
@@ -42,18 +40,19 @@ kubectl get nodes
 
 ```
 #Log into the Control Plane Node to drive these demos.
-ssh aen@c1-cp1
-cd ~/content/course/02/demos
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/02/demos
 
 
 #Demo 2 Creating a Deployment Imperatively, with kubectl create,
 #you have lot's of options available to you such as image, container ports, and replicas
-kubectl create deployment hello-world --image=psk8s.azurecr.io/hello-app:1.0
+kubectl create deployment hello-world --image=registry.example.com/hello-app:1.0
 kubectl scale deployment hello-world --replicas=5
 
 
 #These two commands can be combined into one command if needed
-#kubectl create deployment hello-world --image=psk8s.azurecr.io/hello-app:1.0 --replicas=5
+#kubectl create deployment hello-world --image=registry.example.com/hello-app:1.0 --replicas=5
 
 
 #Check out the status of our imperative deployment
@@ -106,8 +105,9 @@ kubectl delete service hello-world
 
 ```
 #Log into the Control Plane Node to drive these demos.
-ssh aen@c1-cp1
-cd ~/content/course/02/demos
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/02/demos
 
 
 #Demo 1 - Deploy a Deployment which creates a ReplicaSet
@@ -171,34 +171,36 @@ kubectl describe ReplicaSets
 
 #Demo 5 - Node failures in ReplicaSets
 #Shutdown a node
-ssh c1-node3
+
+# Connect to the appropriate lab machine before this step.
 sudo shutdown -h now
 
 
-#c1-node3 Status Will go NotReady...takes about 1 minute.
+#worker-3.example.com Status Will go NotReady...takes about 1 minute.
 kubectl get nodes --watch
 
 
-#But there's a Pod still on c1-node3...wut? 
+#But there's a Pod still on worker-3.example.com...wut? 
 #Kubernetes is protecting against transient issues. Assumes the Pod is still running...
 kubectl get pods -o wide
 
 
-#Start up c1-node3, break out of watch when Node reports Ready, takes about 15 seconds
+#Start up worker-3.example.com, break out of watch when Node reports Ready, takes about 15 seconds
 kubectl get nodes --watch
 
 
-#That Pod that was on c1-node3 goes to Status Unknown then it will be restarted on that Node.
+#That Pod that was on worker-3.example.com goes to Status Unknown then it will be restarted on that Node.
 kubectl get pods -o wide 
 
 
-#It will start the container back up on the Node c1-node3...see Restarts is now 1, takes about 10 seconds
+#It will start the container back up on the Node worker-3.example.com...see Restarts is now 1, takes about 10 seconds
 #The pod didn't get rescheduled, it's still there, the container restart policy restarts the container which 
 #starts at 10 seconds and defaults to Always. We covered this in detail in my course "Managing the Kuberentes API Server and Pods"
 kubectl get pods -o wide --watch
 
 #Shutdown a node again...
-ssh c1-node3
+
+# Connect to the appropriate lab machine before this step.
 sudo shutdown -h now
 
 
@@ -212,7 +214,7 @@ kubectl get pods --watch
 kubectl get pods -o wide
 
 
-#And go start c1-node3 back up again and see if those pods get deleted :)
+#And go start worker-3.example.com back up again and see if those pods get deleted :)
 
 
 #let's clean up...
@@ -226,8 +228,9 @@ kubectl delete service hello-world
 <img width="1271" height="701" alt="image" src="https://github.com/user-attachments/assets/45cf4e58-6a9b-4463-835f-ce473a40ddfa" />
 
 ```
-ssh aen@c1-cp1
-cd ~/content/course/03/demos/
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/03/demos/
 
 #Demo 1 - Updating a Deployment and checking our rollout status
 #Let's start off with rolling out v1
@@ -273,8 +276,9 @@ kubectl describe replicaset hello-world-75d856dc89
 <img width="1319" height="698" alt="image" src="https://github.com/user-attachments/assets/06b19d79-19f9-41ae-83fa-b1d2e7febb93" />
 
 ```
-ssh aen@c1-cp1
-cd ~/content/course/03/demos/
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/03/demos/
 
 #Demo 2.1 - Updating to a non-existent image. 
 #Delete any current deployments, because we're interested in the deploy state changes.
@@ -440,7 +444,7 @@ kubectl delete service hello-world
 
 ```
 #Restarting a deployment. Create a fresh deployment so we have easier to read logs.
-kubectl create deployment hello-world --image=psk8s.azurecr.io/hello-app:1.0 --replicas=5
+kubectl create deployment hello-world --image=registry.example.com/hello-app:1.0 --replicas=5
 
 
 #Check the status of the deployment
@@ -469,13 +473,14 @@ kubectl delete deployment hello-world
 ```
 ### Creating and Scaling a Deployment:
 ```
-ssh aen@c1-cp1
-cd ~/content/course/03/demos/
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/03/demos/
 
 #Demo 1 - Creating and Scaling a Deployment.
 #Let's start off imperatively creating a deployment and scaling it...
 #To create a deployment, we need kubectl create deployment
-kubectl create deployment hello-world --image=psk8s.azurecr.io/hello-app:1.0
+kubectl create deployment hello-world --image=registry.example.com/hello-app:1.0
 
 
 #Check out the status of our deployment, we get 1 Replica
@@ -527,8 +532,9 @@ kubectl delete service hello-world
 <img width="1221" height="748" alt="image" src="https://github.com/user-attachments/assets/db880a07-a2e3-4907-a2b0-2840248b6bae" />
 
 ```
-ssh aen@c1-cp1
-cd ~/content/course/04/demos
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/04/demos
 
 
 #Demo 1 - Creating a DaemonSet on All Nodes
@@ -580,7 +586,7 @@ kubectl get daemonsets
 
 
 #We need a Node that satisfies the Node Selector
-kubectl label node c1-node1 node=hello-world-ns
+kubectl label node worker-1.example.com node=hello-world-ns
 
 
 #Let's see if a Pod gets created...
@@ -589,7 +595,7 @@ kubectl get daemonsets -o wide
 kubectl get pods -o wide
 
 #What's going to happen if we remove the label
-kubectl label node c1-node1 node-
+kubectl label node worker-1.example.com node-
 
 
 #It's going to terminate the Pod, examine events, Desired Number of Nodes Scheduled...
@@ -641,8 +647,9 @@ kubectl delete daemonsets hello-world-ds
 <img width="1351" height="748" alt="image" src="https://github.com/user-attachments/assets/6451ce04-788a-4890-a227-e925541ee25a" />
 
 ```
-ssh aen@c1-cp1
-cd ~/content/course/04/demos/
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/04/demos/
 
 #Demo 1 - Executing tasks with Jobs, check out the file job.yaml
 #Ensure you define a restartPolicy, the default of a Pod is Always, which is not compatible with a Job.
@@ -758,4 +765,3 @@ kubectl delete cronjob hello-world-cron
 #Deletes all the Pods too...
 kubectl get pods 
 ```
-

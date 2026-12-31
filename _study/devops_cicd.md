@@ -1,7 +1,7 @@
 ---
-layout: default
-title: "Devops CoreConcepts"
-permalink: /ansible-desired-state.html
+title: "Setting up a CI/CD pipeline"
+tags: [DevOps, old]
+published: false
 ---
 
 # DevOps Continuous Integration and Delivery: Setting up a CI/CD Pipeline
@@ -18,17 +18,17 @@ cat /etc/hosts
 # The important lines are the four at the end, which map host names to IPs that will be used during the lab:
 # 127.0.0.1 gitlab.example.com
 # 127.0.0.1 registry.example.com
-# 172.31.24.30 gitlab.example.com
-# 172.31.24.30 registry.example.com
+# 192.0.2.20 gitlab.example.com
+# 192.0.2.20 registry.example.com
 sudo gitlab-ctl reconfigure
-sudo cat /etc/gitlab/initial_root_password #to get password for root user of gitlab
+# Use the initial GitLab credentials assigned to the lab.
 # login on http://gitlab.example.com
 ssh-keygen
-cd /home/pslearner/.ssh/
+cd "$HOME"/.ssh/
 cat id_rsa.pub #and copy to gitlab & create public repo
 cd ~
-git config --global user.name "PS Learner"
-git config --global user.email "pslearner.example.com"
+git config --global user.name "$GIT_AUTHOR_NAME"
+git config --global user.email "$GIT_AUTHOR_EMAIL"
 ```
 Lastly, you will set up your gitlab runner  click Settings > CI/CD
 Runners > click Create project runner.
@@ -41,17 +41,17 @@ Finally, for the Docker image, enter alpine:latest. This image was downloaded fo
 Under the runners section at the very end of the file, add the following two lines:
 
 ```
-extra_hosts = ["gitlab.example.com:172.31.24.30"]    
+extra_hosts = ["gitlab.example.com:192.0.2.20"]    
     pull_policy = "never"
 ```
 and then: `sudo systemctl restart gitlab-runner` and `sudo systemctl status gitlab-runner`
 
 ## Implement a Unit Testing Stage
 ```
-cd /home/pslearner/lab/
-cp -rv * /home/pslearner/ci-cd/
-ls -a /home/pslearner/ci-cd/
-cd /home/pslearner/ci-cd/ci_files
+cd "$HOME"/lab/
+cp -rv * "$HOME"/ci-cd/
+ls -a "$HOME"/ci-cd/
+cd "$HOME"/ci-cd/ci_files
 cp gitlab-ci-test.yml ../.gitlab-ci.yml
 cd ..
 cat .gitlab-ci.yml
@@ -126,4 +126,3 @@ deploy:
     - cp index.html ${APACHE_CONF_DIR}/index.conf
     - service apache2 restart
 ```
-

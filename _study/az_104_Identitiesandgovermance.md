@@ -1,10 +1,8 @@
 ---
-layout: default
-title: "Ansible desired state – controller configuration as code"
-permalink: /ansible-desired-state.html
+title: "Azure identities and governance"
+tags: [Azure, old]
+published: false
 ---
-
-[← Back to index](/)
 
 # Microsoft Certified: Azure Administrator Associate (AZ-104): Manage Azure Identities and Governance
 
@@ -67,12 +65,14 @@ resource webAppPortal 'Microsoft.Web/sites@2022-03-01' = {
     type: 'SystemAssigned'
   }
 }
-``` from https://github.com/pluralsight-cloud/Microsoft-Certified-Azure-Administrator-Associate/blob/main/Azure%20Administration/Discovering%20Azure%20Bicep/deploy.bicep
+```
+
+Source: https://github.com/pluralsight-cloud/Microsoft-Certified-Azure-Administrator-Associate/blob/main/Azure%20Administration/Discovering%20Azure%20Bicep/deploy.bicep
 How to use this:
 ```
- /home/cloud> code .
- /home/cloud> $rg = Get-AzResourceGroup
- /home/cloud> New-AzResourceGroupDeployment `
+ code .
+ $rg = Get-AzResourceGroup
+ New-AzResourceGroupDeployment `
   -Name DemoDeployment1 `
   -ResourceGroupName $rg.ResourceGroupName `
   -TemplateFile deploy.bicep
@@ -94,7 +94,7 @@ az resource list --resource-group $rgName --output table
 <img width="1250" height="771" alt="image" src="https://github.com/user-attachments/assets/3f970762-02d2-49bd-ad15-3fd48caeafcd" />
 
 ### Cost:
-- Azure cost: https://azure.microsoft.com/en-us/pricing/calculator/?ef_id=_k_EAIaIQobChMI9_r2o7_7kQMVJKeDBx1NnTzMEAAYASAAEgI54vD_BwE_k_&OCID=AIDcmmeauvx05c_SEM__k_EAIaIQobChMI9_r2o7_7kQMVJKeDBx1NnTzMEAAYASAAEgI54vD_BwE_k_&gad_source=1&gad_campaignid=1635079395&gbraid=0AAAAADcJh_vgGnrfTzhsAn711Vdd9Eyla&gclid=EAIaIQobChMI9_r2o7_7kQMVJKeDBx1NnTzMEAAYASAAEgI54vD_BwE
+- Azure cost: https://azure.microsoft.com/en-us/pricing/calculator/
 
 - Cost Managment + Biling -> Create Budget or Cost Analyse
 
@@ -132,14 +132,3 @@ az resource list --resource-group $rgName --output table
 <img width="1372" height="787" alt="image" src="https://github.com/user-attachments/assets/5605eaf3-95c4-4b62-ae3f-e958676abad8" />
 <img width="1354" height="736" alt="image" src="https://github.com/user-attachments/assets/583dbf70-eaaf-4e9e-bb22-89a880d79be1" />
 <img width="1347" height="776" alt="image" src="https://github.com/user-attachments/assets/7e2097ba-4736-493f-964d-414a573220b7" />
-
-
-
-
-
-
-
-
-
-
-

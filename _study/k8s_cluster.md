@@ -1,15 +1,25 @@
-<img width="1373" height="215" alt="image" src="https://github.com/user-attachments/assets/fb2a1b41-35f8-4d72-937a-1b34331aabfd" /><img width="1377" height="214" alt="image" src="https://github.com/user-attachments/assets/f90a2772-517d-46c1-8e35-72a7a76d274c" /><img width="950" height="221" alt="image" src="https://github.com/user-attachments/assets/448f5c94-6b26-416a-b9d3-62892c89f18d" />---
-layout: default
-title: "Ansible desired state – controller configuration as code"
-permalink: /ansible-desired-state.html
+---
+title: "Working with a Kubernetes cluster"
+tags: [Kubernetes, old]
+published: false
 ---
 
-[← Back to index](/)
+<img width="1373" height="215" alt="image" src="https://github.com/user-attachments/assets/fb2a1b41-35f8-4d72-937a-1b34331aabfd" />
+<img width="1377" height="214" alt="image" src="https://github.com/user-attachments/assets/f90a2772-517d-46c1-8e35-72a7a76d274c" />
+<img width="950" height="221" alt="image" src="https://github.com/user-attachments/assets/448f5c94-6b26-416a-b9d3-62892c89f18d" />
 
-# Certified Kubernetes Administrator: Working with Your Cluster
+
+
+# Working with Your Kubernetes Cluster
+
+<img width="1388" height="770" alt="image" src="https://github.com/user-attachments/assets/7fa65f32-39ca-4322-ac92-1c6b892b8eaf" />
+<img width="1317" height="756" alt="image" src="https://github.com/user-attachments/assets/3f15fe81-77a7-42fc-b52a-29f82c7ac158" />
+<img width="1403" height="735" alt="image" src="https://github.com/user-attachments/assets/eae19849-1847-4e73-a0cb-c15b8c2bb04b" />
+
 ```
-#Log into the control plane node c1-cp1
-ssh aen@c1-cp1
+#Log into the control plane node control-plane.example.com/master node control-plane.example.com 
+
+# Connect to the appropriate lab machine before this step.
 
 
 #Listing and inspecting your cluster...helpful for knowing which cluster is your current context
@@ -45,8 +55,7 @@ kubectl get all --all-namespaces | more
 
 #Asking kubernetes for the resources it knows about
 #Let's look at the headers in each column. Name, Alias/shortnames, API Version 
-#Is the resource in a namespace, for example StorageClass isn't and is available to all namespaces
-#and finally Kind...this is the object type.
+#Is the resource in a namespace, for example StorageClass isn't and is available to all namespaces and finally Kind...this is the object type.
 kubectl api-resources | more
 
 
@@ -54,7 +63,7 @@ kubectl api-resources | more
 kubectl get no
 
 
-#We can easily filter using grep
+#We can easily filter using group
 kubectl api-resources | grep pod
 
 
@@ -68,8 +77,8 @@ kubectl explain pod --recursive | more
 
 #Let's take a closer look at our nodes using Describe
 #Check out Name, Taints, Conditions, Addresses, System Info, Non-Terminated Pods, and Events
-kubectl describe nodes c1-cp1 | more 
-kubectl describe nodes c1-node1 | more
+kubectl describe nodes control-plane.example.com | more 
+kubectl describe nodes worker-1.example.com | more
 
 
 #Use -h or --help to find help
@@ -85,20 +94,32 @@ source ~/.bashrc
 kubectl g[tab][tab] po[tab][tab] --all[tab][tab]
 
 ```
-deploy app:
+
+<img width="1397" height="758" alt="image" src="https://github.com/user-attachments/assets/1ee2a14d-ce50-455b-9753-de41587bfb13" />
+
+<img width="1298" height="755" alt="image" src="https://github.com/user-attachments/assets/60f6a09b-0cd4-42f5-b292-da9b36efb663" />
+And so let's say we have a cluster and we're sitting at the command line with kubectl and we want to deploy an application into Kubernetes and we say kubectl apply. We then pass in some sort of manifest describing the objects that we want to create. So let's say we want to create a deployment. 
+That deployment will create a replica set, and that replicas set will create our pods based on the pod spec in the template, and kubectl is going to send our request into the API server. The API server is going to parse that information defined in the manifest and store those objects persistently in etcd. 
+The controller manager is watching for any new objects that it needs to know about. Since we define a deployment, it's going to start up a controller for that deployment, and that will create a replica set. 
+That replica set is going to create the required number of pods to support the configuration and write that information about the pods back to etcd. Now, the scheduler is watching etcd to see if etcd has any pods that haven't been assigned to nodes yet, and if it finds any unscheduled pods, it will schedule, or in other words, assign a pod to run on a particular node in a cluster. Each pod object is updated in etcd with the assigned node that it needs to run on. Now, no pods have started yet. What we have is the objects for the deployment, the replica set, and the pods with their scheduled node information all written into etcd. So how do the pods actually start?
+So how do the pods actually start? Well, the kubelets on the nodes are watching the API server asking, do you have any work? Do you have any work? 
+And if it finds a pod scheduled for that node, it's then going to send a message to the container runtime on that node to pull down the appropriate container images specified in that pod spec, and start the pod up on that node. 
+If that pod is a member of a service, then that service's information is updated in kube‑proxy on that node. This entire process is how pods get deployed inside of Kubernetes. In this example, we described a deployment. Similar processes exist for deploying other types of objects in Kubernetes where the workflow might vary slightly
+
 ```
-#Log into the control plane node c1-cp1
-ssh aen@c1-cp1
+#Log into the control plane node control-plane.example.com/master node control-plane.example.com 
+
+# Connect to the appropriate lab machine before this step.
 
 
 #Deploying resources imperatively in your cluster.
 #kubectl create deployment, creates a Deployment with one replica in it.
 #This is pulling a simple hello-world app container image from a container registry.
-kubectl create deployment hello-world --image=psk8s.azurecr.io/hello-app:1.0
+kubectl create deployment hello-world --image=registry.example.com/hello-app:1.0
 
 
 #But let's deploy a single "bare" pod that's not managed by a controller...
-kubectl run hello-world-pod --image=psk8s.azurecr.io/hello-app:1.0
+kubectl run hello-world-pod --image=registry.example.com/hello-app:1.0
 
 
 #Let's see of the Deployment creates a single replica and also see if that bare pod is created. 
@@ -110,20 +131,20 @@ kubectl get pods -o wide
 
 
 #Remember, k8s is a container orchestrator and it's starting up containers on Nodes.
-#Open a second terminal and ssh into the node that hello-world pod is running on.
-ssh aen@c1-node[XX]
+#Open a second terminal and connect to the node that hello-world pod is running on.
+
+# Connect to the appropriate lab machine before this step.
 
 
 #When containerd is your container runtime, use crictl to get a listing of the containers running
 #Check out this for more details https://kubernetes.io/docs/tasks/debug-application-cluster/crictl
 sudo crictl --runtime-endpoint unix:///run/containerd/containerd.sock ps
 
-
-#Log out of the Node and back into the Control Plane node, c1-cp1
+#Log out of the Node and back into the Control Plane node, control-plane.example.com
 exit
 
 
-#Back on c1-cp1, we can pull the logs from the container. Which is going to be anything written to stdout. 
+#Back on control-plane.example.com, we can pull the logs from the container. Which is going to be anything written to stdout. 
 #Maybe something went wrong inside our app and our pod won't start. This is useful for troubleshooting.
 kubectl logs hello-world-pod
 
@@ -166,9 +187,6 @@ kubectl describe pod hello-world-[tab][tab] | more
 #https://www.pluralsight.com/courses/managing-kubernetes-controllers-deployments
 
 
-
-
-
 #Expose the Deployment as a Service. This will create a Service for the Deployment
 #We are exposing our Service on port 80, connecting to an application running on 8080 in our pod.
 #Port: Internal Cluster Port, the Service's port. You will point cluster resources here.
@@ -194,12 +212,12 @@ curl http://$SERVCIEIP:$PORT
 
 #Access a single pod's application directly, useful for troubleshooting.
 kubectl get endpoints hello-world
-curl http://$ENDPOINT:$TARGETPORT
+curl http://$ENDPOINT:$TARGETORT
 
 
 #Using kubectl to generate yaml or json for your deployments
 #This includes runtime information...which can be useful for monitoring and config management
-#but not as source manifests for declarative deployments
+#but not as source mainifests for declarative deployments
 kubectl get deployment hello-world -o yaml | more 
 kubectl get deployment hello-world -o json | more 
 
@@ -221,13 +239,13 @@ kubectl get all
 #We could write the yaml by hand...but we can use dry-run=client to build it for us
 #This can be used a a template for move complex deployments.
 kubectl create deployment hello-world \
-     --image=psk8s.azurecr.io/hello-app:1.0 \
+     --image=registry.example.com/hello-app:1.0 \
      --dry-run=client -o yaml | more 
 
 
 #Let's write this deployment yaml out to file
 kubectl create deployment hello-world \
-     --image=psk8s.azurecr.io/hello-app:1.0 \
+     --image=registry.example.com/hello-app:1.0 \
      --dry-run=client -o yaml > deployment.yaml
 
 
@@ -301,4 +319,5 @@ kubectl get deployment hello-world
 kubectl delete deployment hello-world
 kubectl delete service hello-world
 kubectl get all
+
 ```

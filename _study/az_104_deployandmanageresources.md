@@ -1,3 +1,9 @@
+---
+title: "Deploying and managing Azure compute resources"
+tags: [Azure, old]
+published: false
+---
+
 # Microsoft Certified: Azure Administrator Associate (AZ-104): Deploy and Manage Azure Compute Resources
 
 ## Introduction to Azure Virtual Machines
@@ -23,8 +29,8 @@ $location = "eastus"
 
 New-AzVm -ResourceGroupName $rg -Name "vm-prod-01" -Location $location -Image Canonical:UbuntuServer:18.04-LTS:latest -Size Standard_D2s_V3
 Get-AzVMDiskEncryptionStatus -ResourceGroupName $rg -VMName "vm-prod-01"
-New-AzKeyVault -Name 'psaz104keyvault' -ResourceGroupName $rg -Location $location -EnabledForDiskEncryption
-$keyvault = Get-AzKeyVault -VaultName 'psaz104keyvault' -ResourceGroupName $rg
+New-AzKeyVault -Name 'examplevault104' -ResourceGroupName $rg -Location $location -EnabledForDiskEncryption
+$keyvault = Get-AzKeyVault -VaultName 'examplevault104' -ResourceGroupName $rg
 Set-AzVMDiskEncryptionExtension -ResourceGroupName $rg -VMName "vm-prod-01" -DiskEncryptionKeyVaultUrl $keyvault.VaultUri -DiskEncryptionKeyVaultId $keyvault.ResourceId -SkipVmBackup -VolumeType All
 Y
 ```
@@ -58,11 +64,11 @@ az acr run `
 ### Build and Run a Container Using Azure ACR Tasks
 
 ```
-# az acr create --resource-group 425-b0a83ada-build-and-run-a-container-using-azure \
-#   --name acrbuildcontainer11 --sku Basic --admin-enabled true
+# az acr create --resource-group "$RESOURCE_GROUP" \
+#   --name exampleacr104 --sku Basic --admin-enabled true
 sub=$(az account show --query id -o tsv)
 rg=$(az group list --query '[0].name' -o tsv)
-acrName="acrbuildcontainer11"
+acrName="exampleacr104"
 location=$(az group show --subscription "$sub" -n "$rg" --query location -o tsv)
 az acr create \
   --subscription "$sub" \
@@ -75,7 +81,7 @@ az acr create \
 cloud [ ~ ]$ cd $HOME
 cloud [ ~ ]$ cd clouddrive
 cloud [ ~/clouddrive ]$ echo "FROM hello-world" > Dockerfile
-# az acr build --image sample/hello-world:v1 --registry acrbuildcontainer11 \
+# az acr build --image sample/hello-world:v1 --registry exampleacr104 \
 #  --file Dockerfile .
 az acr build \
   --subscription "$sub" \
@@ -93,7 +99,7 @@ az acr run \
 
 ```
 rg=$(az group list --query '[0].name' -o tsv)
-acr="acrbuildcontainer11"
+acr="exampleacr104"
 sub=$(az account show --query id -o tsv)
 
 az acr create \
@@ -128,4 +134,3 @@ az acr run \
 ### Using Container App:
 
 <img width="1378" height="768" alt="image" src="https://github.com/user-attachments/assets/e15bb518-e16e-442d-b11d-68d21cd400ed" />
-

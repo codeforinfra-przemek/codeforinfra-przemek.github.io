@@ -1,7 +1,7 @@
 ---
-layout: default
-title: "DevOps: Docker"
-permalink: /ansible-desired-state.html
+title: "Docker deep dive"
+tags: [DevOps, old]
+published: false
 ---
 
 # Docker Deep Dive
@@ -136,7 +136,3 @@ permalink: /ansible-desired-state.html
 ### Docker Compose:
 
 - compose.yaml & `docker compose up &` and `docker comose down`/`docker compose start` and `docker compose ls`
-
-
-
-

@@ -30,6 +30,6 @@ Open [the local preview](http://127.0.0.1:4000/). Try the filters, the two theme
 
 ## Publishing boundaries
 
-Older course notes are excluded from the Pages build. Files and previous commits in this repository are public, including unpublished drafts. Keep sensitive drafts elsewhere. Before committing, inspect examples, logs, images and configuration for personal data and credentials.
+The `_study/` directory holds earlier course notes outside the Pages build. Files and previous commits in this repository are public, including unpublished drafts. Keep sensitive drafts elsewhere. Before committing, inspect examples, logs, images and configuration for personal data and credentials.
 
 Local Inter and Manrope fonts are distributed under their respective licenses in [assets/fonts](assets/fonts).

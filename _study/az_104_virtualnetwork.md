@@ -1,10 +1,8 @@
 ---
-layout: default
-title: "Ansible desired state – controller configuration as code"
-permalink: /ansible-desired-state.html
+title: "Azure virtual networking"
+tags: [Azure, old]
+published: false
 ---
-
-[← Back to index](/)
 
 # Implement and Manage Virtual Networking
 
@@ -26,5 +24,3 @@ permalink: /ansible-desired-state.html
 <img width="1392" height="746" alt="image" src="https://github.com/user-attachments/assets/ea788e70-a687-47b7-8698-925c2c94ff5a" />
 <img width="1358" height="755" alt="image" src="https://github.com/user-attachments/assets/e36c2293-88e4-48f8-a13c-9692ecc376d6" />
 <img width="1409" height="756" alt="image" src="https://github.com/user-attachments/assets/46aeda9f-f345-4a49-8f83-9d1d1f6049be" />
-
-

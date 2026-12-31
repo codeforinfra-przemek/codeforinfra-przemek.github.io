@@ -1,7 +1,7 @@
 ---
-layout: default
-title: "DevOps: Docker"
-permalink: /ansible-desired-state.html
+title: "Running and managing containers with Docker"
+tags: [DevOps, old]
+published: false
 ---
 
 ## DevOps Containerization and Orchestration: Deploying Containers
@@ -67,7 +67,7 @@ services:
   db:
     image: mysql
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Set a lab password}"
       MYSQL_DATABASE: mydb
 
 ```
@@ -110,14 +110,8 @@ kubectl get deployments
 kubectl create namespace app-cluster
 kubectl get namespaces
 code .
-kubectl apply -f /home/pslearner/lab-resources/web1.yaml
-kubectl apply -f /home/pslearner/lab-resources/web1-service.yaml
+kubectl apply -f "$HOME"/lab-resources/web1.yaml
+kubectl apply -f "$HOME"/lab-resources/web1-service.yaml
 kubectl get services -n app-cluster
 minikube service web1-service --url -n app-cluster
 ```
-
-
-
-
-
-

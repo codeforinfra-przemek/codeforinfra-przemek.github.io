@@ -1,10 +1,13 @@
-<img width="1373" height="215" alt="image" src="https://github.com/user-attachments/assets/fb2a1b41-35f8-4d72-937a-1b34331aabfd" /><img width="1377" height="214" alt="image" src="https://github.com/user-attachments/assets/f90a2772-517d-46c1-8e35-72a7a76d274c" /><img width="950" height="221" alt="image" src="https://github.com/user-attachments/assets/448f5c94-6b26-416a-b9d3-62892c89f18d" />---
-layout: default
-title: "Ansible desired state – controller configuration as code"
-permalink: /ansible-desired-state.html
+---
+title: "Running and managing pods"
+tags: [Kubernetes, old]
+published: false
 ---
 
-[← Back to index](/)
+<img width="1373" height="215" alt="image" src="https://github.com/user-attachments/assets/fb2a1b41-35f8-4d72-937a-1b34331aabfd" />
+<img width="1377" height="214" alt="image" src="https://github.com/user-attachments/assets/f90a2772-517d-46c1-8e35-72a7a76d274c" />
+<img width="950" height="221" alt="image" src="https://github.com/user-attachments/assets/448f5c94-6b26-416a-b9d3-62892c89f18d" />
+
 
 
 # Running and managing pods
@@ -12,8 +15,9 @@ permalink: /ansible-desired-state.html
 ## Pods:
 
 ```
-ssh aen@c1-cp1
-cd ~/content/course/04/demos/
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/04/demos/
 
 #Start up kubectl get events --watch and background it.
 kubectl get events --watch &
@@ -39,7 +43,8 @@ exit
 
 #Let's look at the running container/pod from the process level on a Node.
 kubectl get pods -o wide
-ssh aen@c1-node[xx]
+
+# Connect to the appropriate lab machine before this step.
 ps -aux | grep hello-app
 exit
 
@@ -66,10 +71,11 @@ ctrl+c
 
 #Static pods
 #Quickly create a Pod manifest using kubectl run with dry-run and -o yaml...copy that into your clipboard
-kubectl run hello-world --image=psk8s.azurecr.io/hello-app:2.0 --dry-run=client -o yaml --port=8080 
+kubectl run hello-world --image=registry.example.com/hello-app:2.0 --dry-run=client -o yaml --port=8080 
 
 #Log into a node...
-ssh aen@c1-node1
+
+# Connect to the appropriate lab machine before this step.
 
 #Find the staticPodPath:
 sudo cat /var/lib/kubelet/config.yaml
@@ -79,7 +85,7 @@ sudo cat /var/lib/kubelet/config.yaml
 sudo vi /etc/kubernetes/manifests/mypod.yaml
 ls /etc/kubernetes/manifests
 
-#Log out of c1-node1 and back onto c1-cp1
+#Log out of worker-1.example.com and back onto control-plane.example.com
 exit
 
 #Get a listing of pods...the pods name is podname + node name
@@ -87,7 +93,7 @@ kubectl get pods -o wide
 
 
 #Try to delete the pod...
-kubectl delete pod hello-world-c1-node1
+kubectl delete pod hello-world-worker-1.example.com
 
 
 #Its still there...
@@ -95,10 +101,11 @@ kubectl get pods
 
 
 #Remove the static pod manifest on the node
-ssh aen@c1-node1
+
+# Connect to the appropriate lab machine before this step.
 sudo rm /etc/kubernetes/manifests/mypod.yaml
 
-#Log out of c1-node1 and back onto c1-cp1
+#Log out of worker-1.example.com and back onto control-plane.example.com
 exit
 
 #The pod is now gone.
@@ -107,8 +114,9 @@ kubectl get pods
 ```
 ## Container:
 ```
-ssh aen@c1-cp1
-cd ~/content/course/04/demos/
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/04/demos/
 
 
 #Use a watch to watch the progress
@@ -137,8 +145,9 @@ ctrl+c
 ```
 ## Multicontainer pods:
 ```
-ssh aen@c1-cp1
-cd ~/content/course/04/demos/
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/04/demos/
 
 #Review the code for a multi-container pod, the volume webcontent is an emptyDir...essentially a temporary file system.
 #This is mounted in the containers at mountPath, in two different locations inside the container.
@@ -173,8 +182,9 @@ kubectl delete pod multicontainer-pod
 
 ## Pod lifecycle:
 ```
-ssh aen@c1-cp1
-cd ~/content/course/04/demos/
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/04/demos/
 
 #Start up kubectl get events --watch and background it.
 kubectl get events --watch &
@@ -250,8 +260,9 @@ kubectl delete pod hello-world-onfailure-pod
 
 ## Probes:
 ```
-ssh aen@c1-cp1
-cd ~/content/course/04/demos/
+
+# Connect to the appropriate lab machine before this step.
+cd ~/examples/04/demos/
 
 #Start a watch to see the events associated with our probes.
 kubectl get events --watch &
@@ -326,5 +337,3 @@ ctrl+c
 
 kubectl delete -f container-probes-startup.yaml
 ```
-
-

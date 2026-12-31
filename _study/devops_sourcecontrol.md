@@ -1,7 +1,7 @@
 ---
-layout: default
-title: "DevOps: SourceControl"
-permalink: /ansible-desired-state.html
+title: "Version control concepts and practices"
+tags: [DevOps, old]
+published: false
 ---
 
 # DevOps Foundations: DevOps Version Control Concepts and Practices: Introduction to Version Control
@@ -9,8 +9,8 @@ permalink: /ansible-desired-state.html
 ### Base commands/setup:
 ```
 git --version
-git config --global user.name "Matt Allford"
-git config --global user.email "matt@globomantics.com"
+git config --global user.name "$GIT_AUTHOR_NAME"
+git config --global user.email "$GIT_AUTHOR_EMAIL"
 git config --global init.defaultBranch main
 git config --list --global
 git config --list
@@ -52,8 +52,8 @@ git push -u origin main
 ### Common fixes
 ```
 # If git commit says identity unknown
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
+git config --global user.name "$GIT_AUTHOR_NAME"
+git config --global user.email "$GIT_AUTHOR_EMAIL"
 # If remote already exists
 git remote set-url origin <REPO_URL>
 # If you used master but want main
@@ -73,7 +73,7 @@ git merge --no-ff feature-branch
 #Fast-forward only (fail if it would create a merge commit)
 git merge --ff-only feature-branch
 
-#Abort a merge in progress (e.g., conflicts happened)
+#Abort a merge after a conflict
 git merge --abort
 
 #Continue after resolving conflicts
@@ -149,7 +149,3 @@ git tag -a v1.0.1 -m 'Payload comparison bug corrected'
 git tag
 
 ```
-
-
-
-

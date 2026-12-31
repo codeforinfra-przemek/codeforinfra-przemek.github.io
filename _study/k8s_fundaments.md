@@ -1,10 +1,8 @@
 ---
-layout: default
-title: "Ansible desired state – controller configuration as code"
-permalink: /ansible-desired-state.html
+title: "Kubernetes foundations"
+tags: [Kubernetes, old]
+published: false
 ---
-
-[← Back to index](/)
 
 # Certified Kubernetes Administrator: Kubernetes Foundations
 
@@ -22,14 +20,3 @@ permalink: /ansible-desired-state.html
 <img width="1364" height="776" alt="image" src="https://github.com/user-attachments/assets/c15ef054-09e5-419b-aed3-03a99f49de57" />
 <img width="1370" height="747" alt="image" src="https://github.com/user-attachments/assets/46d24257-b187-4ffc-8681-32e8d2a11284" />
 <img width="1384" height="801" alt="image" src="https://github.com/user-attachments/assets/2cbdbf17-da9d-4a6e-9586-2f143a5874de" />
-
-
-
-
-
-
-
-
-
-
-

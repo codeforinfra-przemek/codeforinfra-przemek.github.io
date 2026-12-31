@@ -1,10 +1,8 @@
 ---
-layout: default
-title: "Ansible desired state – controller configuration as code"
-permalink: /ansible-desired-state.html
+title: "Azure monitoring and alerting"
+tags: [Azure, old]
+published: false
 ---
-
-[← Back to index](/)
 
 # Microsoft Certified: Azure Administrator Associate (AZ-104): Monitor and Maintain Azure Resources
 
@@ -17,17 +15,17 @@ permalink: /ansible-desired-state.html
 <img width="685" height="368" alt="image" src="https://github.com/user-attachments/assets/225890e0-a283-4a65-baa1-e82a1c274b41" />
 <img width="704" height="415" alt="image" src="https://github.com/user-attachments/assets/401f7d00-341b-4037-a08a-0bfcc80c7482" />
 ```
-rsg=897-b2b74174-configure-an-azure-monitor-alert-rule
-rule_scope=/subscriptions/28e1e42a-4438-4c30-9a5f-7d7b488fd883/resourceGroups/897-b2b74174-configure-an-azure-monitor-alert-rule/providers/Microsoft.Storage/storageAccounts/pslabcet3g
+rsg="$RESOURCE_GROUP"
+rule_scope="/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$rsg/providers/Microsoft.Storage/storageAccounts/$STORAGE_ACCOUNT"
 action_group_name='mygroupename1'
 az monitor action-group create \
  --name $action_group_name \
  --short-name $action_group_name \
  --resource-group $rsg \
- --action sms prz 1 555555555
+ --action sms lab "$COUNTRY_CODE" "$PHONE_NUMBER"
 az monitor activity-log alert create \
   --name "myalertrule1" \
-  --resource-group $resource_group_name \
+  --resource-group "$rsg" \
   --scope $rule_scope \
   --condition "category=Administrative and operationName=Microsoft.Storage/storageAccounts/write" \
   --description "my description" \

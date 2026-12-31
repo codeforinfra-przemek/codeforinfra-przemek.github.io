@@ -1,10 +1,8 @@
 ---
-layout: default
-title: "Ansible desired state – controller configuration as code"
-permalink: /ansible-desired-state.html
+title: "Implementing and managing Azure storage"
+tags: [Azure, old]
+published: false
 ---
-
-[← Back to index](/)
 
 # Implement and Manage Storage
 
@@ -23,9 +21,3 @@ permalink: /ansible-desired-state.html
 <img width="1402" height="792" alt="image" src="https://github.com/user-attachments/assets/f6bec5e7-dcb9-465b-915f-0c29276ee517" />
 <img width="1386" height="748" alt="image" src="https://github.com/user-attachments/assets/7ecc50ff-28e9-4584-998e-918b32f36747" />
 <img width="1379" height="770" alt="image" src="https://github.com/user-attachments/assets/223f21da-d60a-4853-997b-75e3fdca7242" />
-
-
-
-
-
-

@@ -1,7 +1,7 @@
 ---
-layout: default
-title: "Devops CoreConcepts"
-permalink: /ansible-desired-state.html
+title: "Git deep dive"
+tags: [DevOps, old]
+published: false
 ---
 
 # Git Deep Dive
