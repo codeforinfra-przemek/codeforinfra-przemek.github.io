@@ -1,9 +1,9 @@
 ---
 layout: home
-title: Network automation & infrastructure
+title: Software, DevOps & networks
 permalink: /
-heading: Network automation
-subheading: "& infrastructure."
+heading: Software, DevOps
+subheading: "& networks."
 ---
 
-I build software for network engineers. This is where I test ideas, share the code and show what happened. You can try the experiments right here in your browser.
+I build tools in Python and Go to automate deployments and network changes. Here you can try my experiments in your browser and explore the code behind them.

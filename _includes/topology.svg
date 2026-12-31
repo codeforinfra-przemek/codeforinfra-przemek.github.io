@@ -1,19 +1,19 @@
 <svg class="fabric-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 310" role="img" aria-labelledby="fab-title fab-description" width="100%" style="display:block;height:auto">
-  <title id="fab-title">Leaf–spine network</title>
-  <desc id="fab-description">Each of four leaf switches connects to both spines. The highlighted links carry packets in opposite directions.</desc>
+  <title id="fab-title">From code to running infrastructure</title>
+  <desc id="fab-description">A code editor, automated checks, deployed containers and a network switch connected by animated paths.</desc>
   <style>
     .fabric-art { --fa-ink:var(--ink,#172335); --fa-bg:var(--bg,#fafbf8); --fa-soft:var(--soft,#eff2f5); --fa-wire:var(--wire,#8e9ba8); --fa-blue:var(--blue,#2455df); --fa-teal:var(--teal,#108879); }
-    .fabric-art .fa-label { font:600 10.5px ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace; text-anchor:middle; letter-spacing:1.15px; fill:var(--fa-ink); }
-    .fabric-art .fa-link { fill:none; stroke:var(--fa-wire); stroke-width:1.45; }
-    .fabric-art .fa-cut { fill:none; stroke:var(--fa-bg); stroke-width:6; }
-    .fabric-art .fa-flow { stroke:currentColor; stroke-width:2.1; fill:none; }
-    .fabric-art .fa-signal { stroke:currentColor; fill:none; stroke-width:5.4; stroke-linecap:round; stroke-dasharray:1.9 98.1; stroke-dashoffset:-26; }
-    .fabric-art .fa-in { stroke-dashoffset:-73; }
+    .fabric-art .fa-label { font:700 11.5px ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace; text-anchor:middle; letter-spacing:1.35px; fill:var(--fa-ink); }
+    .fabric-art .fa-edge { stroke:var(--fa-ink); stroke-width:1.45; fill:var(--fa-bg); stroke-linecap:round; stroke-linejoin:round; }
+    .fabric-art .fa-flow { stroke:currentColor; stroke-width:1.7; fill:none; }
+    .fabric-art .fa-signal { stroke:currentColor; fill:none; stroke-width:5.5; stroke-linecap:round; stroke-dasharray:2 98; stroke-dashoffset:-44; }
     @media (prefers-reduced-motion:no-preference) {
-      .fabric-art .fa-signal { animation:fa-travel 5s linear infinite; }
-      .fabric-art .fa-in { animation-direction:reverse; animation-duration:5.8s; }
+      .fabric-art .fa-signal { animation:fa-travel 4s linear infinite; }
+      .fabric-art .fa-caret { animation:fa-pulse 1.8s ease-in-out infinite; }
+      .fabric-art .fa-tick { animation:fa-pulse 4s ease-in-out infinite; }
     }
-    @keyframes fa-travel { from { stroke-dashoffset:3 } to { stroke-dashoffset:-97 } }
+    @keyframes fa-travel { from { stroke-dashoffset:4 } to { stroke-dashoffset:-96 } }
+    @keyframes fa-pulse { 0%,35%,100% {opacity:1} 65% {opacity:.22} }
   </style>
   <defs>
     <pattern id="fab-dots" width="13" height="13" patternUnits="userSpaceOnUse">
@@ -47,49 +47,114 @@
       <circle cx="90" cy="7" r="1.45" fill="currentColor"/>
       <circle cx="90" cy="12" r="1.2" fill="var(--fa-wire)"/>
     </g>
-    <g id="fab-leaf">
-      <use href="#fab-device"/>
-      <g stroke="var(--fa-wire)" fill="var(--fa-bg)" stroke-width="1.15" stroke-linecap="round">
-        <path d="M12 12v15q0 3-3 6l-5 5v4m30-30v30m22-30v30m22-30v15q0 3 3 6l5 5v4" fill="none"/>
-        <circle cx="4" cy="43" r="2"/><circle cx="34" cy="43" r="2"/><circle cx="56" cy="43" r="2"/><circle cx="86" cy="43" r="2"/>
-      </g>
+    <circle id="fab-jack" r="3" fill="var(--fa-bg)" stroke="currentColor" stroke-width="1.6"/>
+    <path id="fab-test" pathLength="100" d="M139 119h8q7 0 12-6l34-43q5-6 13-6h10"/>
+    <path id="fab-release" pathLength="100" d="M305 64h12q7 0 12 6l32 43q5 6 13 6h36"/>
+    <path id="fab-live" pathLength="100" d="M409 175h-29q-7 0-13 6l-38 43q-5 6-14 6h-21"/>
+    <path id="fab-return" pathLength="100" d="M218 230h-15q-8 0-13-6l-34-43q-5-6-12-6h-16"/>
+    <g id="fab-check">
+      <circle r="6.3" fill="var(--fa-teal)" opacity=".12"/>
+      <circle r="6.3" stroke="var(--fa-teal)" fill="none" stroke-width="1.2"/>
+      <path d="M-3 0l2 2.2L3.3-2.2" fill="none" stroke="var(--fa-teal)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
-    <circle id="fab-jack" r="3" fill="var(--fa-bg)" stroke="currentColor" stroke-width="1.55"/>
-    <path id="fab-a" pathLength="100" d="M151 66v13q0 7 8 12l144 90q8 5 8 13v8"/>
-    <path id="fab-b" pathLength="100" d="M347 66v13q0 7-8 12l-128 90q-8 5-8 13v8"/>
-    <path id="fab-left" d="M107 66v14q0 7-4 14l-48 84q-4 7-4 14v10M129 66v14q0 7 4 14l44 84q4 7 4 14v10M173 66v13q0 7 10 11l248 92q10 4 10 11v9"/>
-    <path id="fab-right" d="M325 66v13q0 7-10 11L83 182q-10 4-10 11v9M369 66v14q0 7-3 14l-30 84q-3 7-3 14v10M391 66v14q0 7 5 14l62 84q5 7 5 14v10"/>
+    <!-- One application container. The three faces use the same local accent. -->
+    <g id="fab-box" stroke-linejoin="round" stroke-linecap="round">
+      <path class="fa-edge" d="M0 0l28 14v31L0 59l-28-14V14Z"/>
+      <path d="M0 0l28 14L0 28l-28-14Z" fill="currentColor" opacity=".1"/>
+      <path d="M0 28l28-14v31L0 59Z" fill="currentColor" opacity=".24"/>
+      <path d="M0 28l-28-14v31L0 59Z" fill="currentColor" opacity=".055"/>
+      <path d="M-28 14L0 28l28-14M0 28v31" fill="none" stroke="var(--fa-ink)" stroke-width="1.4"/>
+      <path d="M-20 14l20 10 20-10" fill="none" stroke="currentColor" stroke-width="1.45"/>
+      <path d="M6 30v21m5-23.5v21M16 25v21m5-23.5v21" stroke="currentColor" opacity=".87" fill="none" stroke-width="1.65"/>
+      <path d="M-21 25l9 4.5v7l-9-4.5ZM-21 37l13 6.5" stroke="currentColor" fill="none" stroke-width="1.3"/>
+    </g>
   </defs>
-  <rect width="520" height="310" fill="url(#fab-dots)" mask="url(#fab-mask)" opacity=".46"/>
+  <rect width="520" height="310" fill="url(#fab-dots)" mask="url(#fab-mask)" opacity=".51"/>
   <g class="fa-label">
-    <text x="151" y="20">SPINE 01</text><text x="369" y="20">SPINE 02</text>
-    <text x="54" y="289">LEAF 01</text><text x="184" y="289">LEAF 02</text>
-    <text x="314" y="289">LEAF 03</text><text x="444" y="289">LEAF 04</text>
+    <text x="77" y="221">CODE</text>
+    <text x="260" y="19">CI / TESTS</text>
+    <text x="440" y="221">DEPLOY</text>
+    <text x="260" y="293">NETWORK</text>
   </g>
-  <use href="#fab-device" x="95" y="54" color="var(--fa-blue)"/>
-  <use href="#fab-device" x="313" y="54" color="var(--fa-teal)"/>
-  <g color="var(--fa-wire)">
-    <use href="#fab-leaf" x="9" y="222"/>
-    <use href="#fab-leaf" x="139" y="222" color="var(--fa-teal)"/>
-    <use href="#fab-leaf" x="269" y="222" color="var(--fa-blue)"/>
-    <use href="#fab-leaf" x="399" y="222"/>
-  </g>
-  <g color="var(--fa-wire)">
-    <use href="#fab-left" class="fa-link"/>
-    <use href="#fab-right" class="fa-cut"/><use href="#fab-right" class="fa-link"/>
-    <use href="#fab-jack" x="51" y="202"/><use href="#fab-jack" x="73" y="202"/><use href="#fab-jack" x="181" y="202"/>
-    <use href="#fab-jack" x="333" y="202"/><use href="#fab-jack" x="441" y="202"/><use href="#fab-jack" x="463" y="202"/>
-  </g>
+
+  <!-- Pipeline and return path -->
   <g color="var(--fa-blue)">
-    <use href="#fab-a" class="fa-cut"/><use href="#fab-a" class="fa-flow"/>
-    <use href="#fab-a" class="fa-signal" style="animation-delay:-1.6s"/>
-    <use href="#fab-a" class="fa-signal" style="animation-delay:-4.1s;stroke-dashoffset:-78"/>
-    <use href="#fab-jack" x="151" y="66"/><use href="#fab-jack" x="311" y="202"/>
+    <use href="#fab-test" class="fa-flow"/><use href="#fab-test" class="fa-signal"/>
+    <use href="#fab-release" class="fa-flow"/><use href="#fab-release" class="fa-signal" style="animation-delay:-2s;stroke-dashoffset:-62"/>
   </g>
   <g color="var(--fa-teal)">
-    <use href="#fab-b" class="fa-cut"/><use href="#fab-b" class="fa-flow"/>
-    <use href="#fab-b" class="fa-signal fa-in" style="animation-delay:-1.1s"/>
-    <use href="#fab-b" class="fa-signal fa-in" style="animation-delay:-4s;stroke-dashoffset:-19"/>
-    <use href="#fab-jack" x="347" y="66"/><use href="#fab-jack" x="203" y="202"/>
+    <use href="#fab-live" class="fa-flow"/><use href="#fab-live" class="fa-signal" style="animation-delay:-.7s"/>
+    <use href="#fab-return" class="fa-flow"/><use href="#fab-return" class="fa-signal" style="animation-delay:-2.7s;stroke-dashoffset:-65"/>
+  </g>
+  <!-- Git branch -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M137 147H403" stroke="var(--fa-wire)" stroke-width="1.5" stroke-dasharray="3 5"/>
+    <path d="M194 147h22c18 0 15-24 34-24h25c18 0 14 24 34 24h17" stroke="var(--fa-blue)" stroke-width="1.75"/>
+    <path d="M194 147h132" stroke="var(--fa-ink)" stroke-width="1.55"/>
+    <path d="M215 147c19 0 17 24 35 24h23c19 0 16-24 36-24" stroke="var(--fa-teal)" stroke-width="1.75"/>
+    <g fill="var(--fa-bg)" stroke-width="2">
+      <circle cx="214" cy="147" r="4.3" stroke="var(--fa-ink)"/>
+      <circle cx="260" cy="147" r="4.3" stroke="var(--fa-ink)"/>
+      <circle cx="308" cy="147" r="4.3" stroke="var(--fa-ink)"/>
+      <circle cx="251" cy="123" r="4.3" stroke="var(--fa-blue)"/>
+      <circle cx="275" cy="123" r="4.3" stroke="var(--fa-blue)"/>
+      <circle cx="260" cy="171" r="4.3" stroke="var(--fa-teal)"/>
+    </g>
+  </g>
+
+  <!-- Editor -->
+  <g transform="translate(13 99)">
+    <rect x="4" y="5" width="124" height="94" rx="6" fill="var(--fa-ink)" opacity=".08"/>
+    <rect x="8" y="-8" width="124" height="94" rx="5" class="fa-edge" style="fill:var(--fa-soft)"/>
+    <rect x="4" y="-4" width="124" height="94" rx="5" class="fa-edge" style="stroke:var(--fa-wire)"/>
+    <rect width="124" height="94" rx="5" class="fa-edge"/>
+    <rect x=".9" y=".9" width="122" height="16" rx="4" fill="var(--fa-blue)" opacity=".09"/>
+    <path d="M0 17h124" stroke="var(--fa-ink)" stroke-width="1.35"/>
+    <circle cx="9" cy="8.5" r="2" fill="var(--fa-blue)"/><circle cx="16" cy="8.5" r="2" fill="var(--fa-teal)"/><circle cx="23" cy="8.5" r="2" fill="var(--fa-wire)"/>
+    <path d="M100 8.5h15" stroke="var(--fa-wire)" stroke-width="1.5" stroke-linecap="round"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M34 42l-12 11 12 11m20-22 12 11-12 11M48 37l-9 33" stroke="var(--fa-blue)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M78 32h14m-7 9h23M86 50h10m-18 25h23" stroke="var(--fa-ink)" stroke-width="3"/>
+      <path d="M99 32h10M86 59h19m-4-9h9" stroke="var(--fa-teal)" stroke-width="3"/>
+      <path d="M78 67h12m-57 17h42" stroke="var(--fa-wire)" stroke-width="2.5"/>
+      <path d="M107 72v6" stroke="var(--fa-blue)" stroke-width="2.5" class="fa-caret"/>
+    </g>
+    <path d="M9 85h12" stroke="var(--fa-teal)" stroke-width="2.3" stroke-linecap="round"/>
+    <use href="#fab-jack" x="132" y="20" color="var(--fa-blue)"/>
+    <use href="#fab-jack" x="124" y="76" color="var(--fa-teal)"/>
+  </g>
+
+  <!-- Continuous integration -->
+  <g transform="translate(206 32)">
+    <rect x="-3" y="7" width="108" height="65" rx="6" fill="var(--fa-ink)" opacity=".08"/>
+    <rect x="4" y="5" width="108" height="65" rx="5" class="fa-edge" style="fill:var(--fa-soft)"/>
+    <rect width="108" height="65" rx="5" class="fa-edge"/>
+    <path d="M16 16v34" stroke="var(--fa-teal)" opacity=".4" stroke-width="1.5"/>
+    <g fill="var(--fa-bg)"><circle cx="16" cy="15" r="7"/><circle cx="16" cy="32.5" r="7"/><circle cx="16" cy="50" r="7"/></g>
+    <use href="#fab-check" x="16" y="15"/><use href="#fab-check" x="16" y="32.5"/><use href="#fab-check" x="16" y="50" class="fa-tick"/>
+    <g stroke-linecap="round" fill="none">
+      <path d="M31 15h41M31 32.5h32M31 50h43" stroke="var(--fa-ink)" stroke-width="2.7"/>
+      <path d="M86 15h10M86 32.5h10M86 50h10" stroke="var(--fa-wire)" stroke-width="2.4"/>
+    </g>
+    <use href="#fab-jack" x="0" y="32" color="var(--fa-blue)"/><use href="#fab-jack" x="112" y="32" color="var(--fa-blue)"/>
+  </g>
+
+  <!-- Deployment and physical infrastructure -->
+  <g transform="translate(441 77)">
+    <path d="M-68 88 0 53l68 35-68 35Z" fill="var(--fa-ink)" opacity=".08"/>
+    <path d="M-68 80 0 46l68 34v6L0 120l-68-34Z" class="fa-edge" style="fill:var(--fa-soft)"/>
+    <path d="M-68 80 0 114l68-34M0 114v6" class="fa-edge" style="fill:none"/>
+    <use href="#fab-box" x="-29" y="36" color="var(--fa-blue)"/>
+    <use href="#fab-box" x="29" y="36" color="var(--fa-teal)"/>
+    <use href="#fab-box" y="-3" color="var(--fa-blue)"/>
+    <path d="M-10 10 0 5l10 5-10 5Z" fill="var(--fa-blue)"/>
+    <path d="M13 111l13-6" stroke="var(--fa-teal)" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(196 236) scale(1.15)" color="var(--fa-teal)">
+    <use href="#fab-device"/>
+    <g stroke="var(--fa-wire)" fill="var(--fa-bg)" stroke-width="1.1" stroke-linecap="round">
+      <path d="M12 12v15q0 3-3 6l-3 3m28-24v24m22-24v24m22-24v15q0 3 3 6l3 3" fill="none"/>
+      <circle cx="6" cy="36" r="2"/><circle cx="34" cy="36" r="2"/><circle cx="56" cy="36" r="2"/><circle cx="84" cy="36" r="2"/>
+    </g>
   </g>
 </svg>
