@@ -1,19 +1,50 @@
-<svg class="fabric-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 310" role="img" aria-labelledby="fab-title fab-description" width="100%" style="display:block;height:auto">
-  <title id="fab-title">From code to running infrastructure</title>
-  <desc id="fab-description">A code editor, automated checks, deployed containers and a network switch connected by animated paths.</desc>
+<svg class="fabric-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 310" role="img" aria-labelledby="fab-title" aria-describedby="fab-description">
+  <title id="fab-title">Network infrastructure as code, from pull request to live verification</title>
+  <desc id="fab-description">A Git pull request adds VLAN 120 to leaf-01. CI renders and tests the configuration and shows the diff. After review and merge, the deployment runner applies the approved configuration to the switch. A post-check compares the live VLANs with the desired state and reports the result to Git.</desc>
   <style>
-    .fabric-art { --fa-ink:var(--ink,#172335); --fa-bg:var(--bg,#fafbf8); --fa-soft:var(--soft,#eff2f5); --fa-wire:var(--wire,#8e9ba8); --fa-blue:var(--blue,#2455df); --fa-teal:var(--teal,#108879); }
-    .fabric-art .fa-label { font:700 11.5px ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace; text-anchor:middle; letter-spacing:1.35px; fill:var(--fa-ink); }
-    .fabric-art .fa-edge { stroke:var(--fa-ink); stroke-width:1.45; fill:var(--fa-bg); stroke-linecap:round; stroke-linejoin:round; }
-    .fabric-art .fa-flow { stroke:currentColor; stroke-width:1.7; fill:none; }
-    .fabric-art .fa-signal { stroke:currentColor; fill:none; stroke-width:5.5; stroke-linecap:round; stroke-dasharray:2 98; stroke-dashoffset:-44; }
-    @media (prefers-reduced-motion:no-preference) {
-      .fabric-art .fa-signal { animation:fa-travel 4s linear infinite; }
-      .fabric-art .fa-caret { animation:fa-pulse 1.8s ease-in-out infinite; }
-      .fabric-art .fa-tick { animation:fa-pulse 4s ease-in-out infinite; }
+    .fabric-art {
+      --fa-ink:var(--ink,#172335); --fa-bg:var(--bg,#fafbf8); --fa-soft:var(--soft,#eff2f5);
+      --fa-wire:var(--wire,#8e9ba8); --fa-blue:var(--blue,#2455df); --fa-teal:var(--teal,#108879);
+      --slot:2.5s;
+      font:700 13.5px var(--mono,monospace);
+      text-anchor:middle;
+      fill:var(--fa-ink);
     }
-    @keyframes fa-travel { from { stroke-dashoffset:4 } to { stroke-dashoffset:-96 } }
-    @keyframes fa-pulse { 0%,35%,100% {opacity:1} 65% {opacity:.22} }
+    .fabric-art .fa-edge { stroke:var(--fa-ink); stroke-width:1.55; fill:var(--fa-bg); stroke-linecap:round; stroke-linejoin:round; }
+    .fabric-art .fa-label { letter-spacing:.6px; }
+    .fabric-art .fa-wire, .fabric-art .fa-signal { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
+    .fabric-art .fa-wire { opacity:.78; }
+    .fabric-art .fa-signal { stroke-width:6; stroke-dasharray:1 99; opacity:0; }
+    .fabric-art .fa-caption { font-size:15px; fill:var(--fa-ink); opacity:0; }
+    .fabric-art .fa-summary { font-size:15px; }
+    /* Six equal slots. Only the current stage passes a signal to the next. */
+    @media (prefers-reduced-motion:no-preference) {
+      .fabric-art .fa-summary { display:none; }
+      .fabric-art .fa-step { --timing:calc(6 * var(--slot)) linear calc(var(--step) * var(--slot)) infinite; }
+      .fabric-art .fa-caption { animation:fa-caption var(--timing); }
+      .fabric-art .fa-label { animation:fa-highlight var(--timing); }
+      .fabric-art .fa-signal { animation:fa-travel var(--timing); }
+      .fabric-art .fa-result { animation:var(--event) calc(6 * var(--slot)) linear infinite; }
+    }
+    @keyframes fa-caption {
+      0%,16.66%,100% { opacity:0 }
+      1%,15.66% { opacity:1 }
+    }
+    @keyframes fa-highlight {
+      0%,15% { fill:currentColor }
+      16.66%,100% { fill:var(--fa-ink) }
+    }
+    @keyframes fa-travel {
+      0%,8% { opacity:0; stroke-dashoffset:0 }
+      9%,15% { opacity:1 }
+      16.66%,100% { opacity:0; stroke-dashoffset:-99 }
+    }
+    /* CI completes in slot two, approval in three, and live results follow the read in five. */
+    @keyframes fa-render { 0%,17% {opacity:0} 18%,100% {opacity:1} }
+    @keyframes fa-test   { 0%,19% {opacity:0} 20%,100% {opacity:1} }
+    @keyframes fa-diff   { 0%,21% {opacity:0} 22%,100% {opacity:1} }
+    @keyframes fa-merge  { 0%,38% {opacity:0} 39%,100% {opacity:1} }
+    @keyframes fa-verify { 0%,83% {opacity:0} 84%,100% {opacity:1} }
   </style>
   <defs>
     <pattern id="fab-dots" width="13" height="13" patternUnits="userSpaceOnUse">
@@ -48,16 +79,12 @@
       <circle cx="90" cy="12" r="1.2" fill="var(--fa-wire)"/>
     </g>
     <circle id="fab-jack" r="3" fill="var(--fa-bg)" stroke="currentColor" stroke-width="1.6"/>
-    <path id="fab-test" pathLength="100" d="M139 119h8q7 0 12-6l34-43q5-6 13-6h10"/>
-    <path id="fab-release" pathLength="100" d="M305 64h12q7 0 12 6l32 43q5 6 13 6h36"/>
-    <path id="fab-live" pathLength="100" d="M409 175h-29q-7 0-13 6l-38 43q-5 6-14 6h-21"/>
-    <path id="fab-return" pathLength="100" d="M218 230h-15q-8 0-13-6l-34-43q-5-6-12-6h-16"/>
     <g id="fab-check">
       <circle r="6.3" fill="var(--fa-teal)" opacity=".12"/>
       <circle r="6.3" stroke="var(--fa-teal)" fill="none" stroke-width="1.2"/>
       <path d="M-3 0l2 2.2L3.3-2.2" fill="none" stroke="var(--fa-teal)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
-    <!-- One application container. The three faces use the same local accent. -->
+    <!-- Container used by the deployment runner. -->
     <g id="fab-box" stroke-linejoin="round" stroke-linecap="round">
       <path fill="var(--fa-bg)" stroke="var(--fa-ink)" stroke-width="1.45" d="M0 0l28 14v31L0 59l-28-14V14Z"/>
       <path d="M0 0l28 14L0 28l-28-14Z" fill="currentColor" opacity=".1"/>
@@ -68,42 +95,58 @@
       <path d="M6 30v21m5-23.5v21M16 25v21m5-23.5v21" stroke="currentColor" opacity=".87" fill="none" stroke-width="1.65"/>
       <path d="M-21 25l9 4.5v7l-9-4.5ZM-21 37l13 6.5" stroke="currentColor" fill="none" stroke-width="1.3"/>
     </g>
+    <path id="fab-arrow" d="M-5-4.5 0 0l-5 4.5" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
   </defs>
-  <rect width="520" height="310" fill="url(#fab-dots)" mask="url(#fab-mask)" opacity=".51"/>
-  <g class="fa-label">
-    <text x="77" y="221">CODE</text>
-    <text x="260" y="19">CI / TESTS</text>
-    <text x="440" y="221">DEPLOY</text>
-    <text x="260" y="293">NETWORK</text>
-  </g>
+  <rect width="520" height="310" fill="url(#fab-dots)" mask="url(#fab-mask)" opacity=".46"/>
+  <text class="fa-summary" x="260" y="160">VLAN 120 on leaf-01</text>
 
-  <!-- Pipeline and return path -->
-  <g color="var(--fa-blue)">
-    <use href="#fab-test" class="fa-flow"/><use href="#fab-test" class="fa-signal"/>
-    <use href="#fab-release" class="fa-flow"/><use href="#fab-release" class="fa-signal" style="animation-delay:-2s;stroke-dashoffset:-62"/>
+  <!-- Solid paths carry the change and live state. The dashed path is status only. -->
+  <g class="fa-step" style="--step:0" color="var(--fa-blue)">
+    <text class="fa-label" x="75" y="17">IaC · OPEN PR</text>
+    <text class="fa-caption" x="249" y="160">Add VLAN 120 to leaf-01</text>
+    <path class="fa-wire" d="M132 76H190"/>
+    <path class="fa-signal" pathLength="100" d="M132 76H190"/>
+    <use href="#fab-arrow" x="190" y="76"/>
   </g>
-  <g color="var(--fa-teal)">
-    <use href="#fab-live" class="fa-flow"/><use href="#fab-live" class="fa-signal" style="animation-delay:-.7s"/>
-    <use href="#fab-return" class="fa-flow"/><use href="#fab-return" class="fa-signal" style="animation-delay:-2.7s;stroke-dashoffset:-65"/>
+  <g class="fa-step" style="--step:1" color="var(--fa-blue)">
+    <text class="fa-label" x="260" y="17">CI · CHECKS</text>
+    <text class="fa-caption" x="249" y="160">Diff · + VLAN 120</text>
+    <path class="fa-wire" d="M320 76H383"/>
+    <path class="fa-signal" pathLength="100" d="M320 76H383"/>
+    <use href="#fab-arrow" x="383" y="76"/>
   </g>
-  <!-- Git branch -->
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M137 147H403" stroke="var(--fa-wire)" stroke-width="1.5" stroke-dasharray="3 5"/>
-    <path d="M194 147h22c18 0 15-24 34-24h25c18 0 14 24 34 24h17" stroke="var(--fa-blue)" stroke-width="1.75"/>
-    <path d="M194 147h132" stroke="var(--fa-ink)" stroke-width="1.55"/>
-    <path d="M215 147c19 0 17 24 35 24h23c19 0 16-24 36-24" stroke="var(--fa-teal)" stroke-width="1.75"/>
-    <g fill="var(--fa-bg)" stroke-width="2">
-      <circle cx="214" cy="147" r="4.3" stroke="var(--fa-ink)"/>
-      <circle cx="260" cy="147" r="4.3" stroke="var(--fa-ink)"/>
-      <circle cx="308" cy="147" r="4.3" stroke="var(--fa-ink)"/>
-      <circle cx="251" cy="123" r="4.3" stroke="var(--fa-blue)"/>
-      <circle cx="275" cy="123" r="4.3" stroke="var(--fa-blue)"/>
-      <circle cx="260" cy="171" r="4.3" stroke="var(--fa-teal)"/>
-    </g>
+  <g class="fa-step" style="--step:2" color="var(--fa-blue)">
+    <text class="fa-label" x="445" y="17">REVIEW &amp; MERGE</text>
+    <text class="fa-caption" x="249" y="160">Approve &amp; merge the PR</text>
+    <path class="fa-wire" d="M445 107V166"/>
+    <path class="fa-signal" pathLength="100" d="M445 107V166"/>
+    <use href="#fab-arrow" transform="translate(445 166) rotate(90)"/>
+  </g>
+  <g class="fa-step" style="--step:3" color="var(--fa-teal)">
+    <text class="fa-label" x="445" y="295">CD · RUNNER</text>
+    <text class="fa-caption" x="249" y="160">Apply config to leaf-01</text>
+    <path class="fa-wire" d="M396 233H326"/>
+    <path class="fa-signal" pathLength="100" d="M396 233H326"/>
+    <use href="#fab-arrow" transform="translate(326 233) rotate(180)"/>
+  </g>
+  <g class="fa-step" style="--step:4" color="var(--fa-teal)">
+    <text class="fa-label" x="260" y="295">LIVE NETWORK</text>
+    <text class="fa-caption" x="249" y="160">Read VLANs from leaf-01</text>
+    <path class="fa-wire" d="M204 233H144"/>
+    <path class="fa-signal" pathLength="100" d="M204 233H144"/>
+    <use href="#fab-arrow" transform="translate(144 233) rotate(180)"/>
+  </g>
+  <g class="fa-step" style="--step:5" color="var(--fa-teal)">
+    <text class="fa-label" x="75" y="295">VERIFY STATE</text>
+    <text class="fa-caption" x="249" y="160">VLAN 120 matches intent</text>
+    <path class="fa-wire" d="M75 194V128" stroke-dasharray="3 5"/>
+    <path class="fa-signal" pathLength="100" d="M75 194V128"/>
+    <use href="#fab-arrow" transform="translate(75 128) rotate(-90)"/>
+    <text x="65" y="160" text-anchor="end" font-size="11.5" fill="var(--fa-teal)">STATUS</text>
   </g>
 
   <!-- Editor -->
-  <g transform="translate(13 99)">
+  <g transform="translate(18 38) scale(.86)">
     <rect x="4" y="5" width="124" height="94" rx="6" fill="var(--fa-ink)" opacity=".08"/>
     <rect x="8" y="-8" width="124" height="94" rx="5" class="fa-edge" style="fill:var(--fa-soft)"/>
     <rect x="4" y="-4" width="124" height="94" rx="5" class="fa-edge" style="stroke:var(--fa-wire)"/>
@@ -117,30 +160,55 @@
       <path d="M78 32h14m-7 9h23M86 50h10m-18 25h23" stroke="var(--fa-ink)" stroke-width="3"/>
       <path d="M99 32h10M86 59h19m-4-9h9" stroke="var(--fa-teal)" stroke-width="3"/>
       <path d="M78 67h12m-57 17h42" stroke="var(--fa-wire)" stroke-width="2.5"/>
-      <path d="M107 72v6" stroke="var(--fa-blue)" stroke-width="2.5" class="fa-caret"/>
+      <path d="M107 72v6" stroke="var(--fa-blue)" stroke-width="2.5"/>
     </g>
     <path d="M9 85h12" stroke="var(--fa-teal)" stroke-width="2.3" stroke-linecap="round"/>
-    <use href="#fab-jack" x="132" y="20" color="var(--fa-blue)"/>
-    <use href="#fab-jack" x="124" y="76" color="var(--fa-teal)"/>
   </g>
+  <use href="#fab-jack" x="132" y="76" color="var(--fa-blue)"/>
 
-  <!-- Continuous integration -->
-  <g transform="translate(206 32)">
-    <rect x="-3" y="7" width="108" height="65" rx="6" fill="var(--fa-ink)" opacity=".08"/>
-    <rect x="4" y="5" width="108" height="65" rx="5" class="fa-edge" style="fill:var(--fa-soft)"/>
-    <rect width="108" height="65" rx="5" class="fa-edge"/>
-    <path d="M16 16v34" stroke="var(--fa-teal)" opacity=".4" stroke-width="1.5"/>
-    <g fill="var(--fa-bg)"><circle cx="16" cy="15" r="7"/><circle cx="16" cy="32.5" r="7"/><circle cx="16" cy="50" r="7"/></g>
-    <use href="#fab-check" x="16" y="15"/><use href="#fab-check" x="16" y="32.5"/><use href="#fab-check" x="16" y="50" class="fa-tick"/>
-    <g stroke-linecap="round" fill="none">
-      <path d="M31 15h41M31 32.5h32M31 50h43" stroke="var(--fa-ink)" stroke-width="2.7"/>
-      <path d="M86 15h10M86 32.5h10M86 50h10" stroke="var(--fa-wire)" stroke-width="2.4"/>
+  <!-- Before merge, compare the rendered candidate with the current configuration. -->
+  <g transform="translate(201 40)">
+    <rect x="-3" y="7" width="116" height="72" rx="6" fill="var(--fa-ink)" opacity=".08"/>
+    <rect x="4" y="5" width="116" height="72" rx="5" class="fa-edge" style="fill:var(--fa-soft)"/>
+    <rect width="116" height="72" rx="5" class="fa-edge"/>
+    <path d="M17 16v40" stroke="var(--fa-teal)" opacity=".4" stroke-width="1.5"/>
+    <g fill="var(--fa-bg)" stroke="var(--fa-wire)" stroke-width="1">
+      <circle cx="17" cy="16" r="6.3"/><circle cx="17" cy="36" r="6.3"/><circle cx="17" cy="56" r="6.3"/>
     </g>
-    <use href="#fab-jack" x="0" y="32" color="var(--fa-blue)"/><use href="#fab-jack" x="112" y="32" color="var(--fa-blue)"/>
+    <use class="fa-result" style="--event:fa-render" href="#fab-check" x="17" y="16"/>
+    <use class="fa-result" style="--event:fa-test" href="#fab-check" x="17" y="36"/>
+    <use class="fa-result" style="--event:fa-diff" href="#fab-check" x="17" y="56"/>
+    <g text-anchor="start" font-size="12.5">
+      <text x="33" y="20.5">Render</text><text x="33" y="40.5">Test</text><text x="33" y="60.5">Diff</text>
+    </g>
+    <path d="M94 16h10M94 36h10M94 56h10" stroke="var(--fa-wire)" stroke-width="2.1" stroke-linecap="round"/>
+    <use href="#fab-jack" x="120" y="36" color="var(--fa-blue)"/>
   </g>
 
-  <!-- Deployment and physical infrastructure -->
-  <g transform="translate(441 77)">
+  <!-- Reviewed branch merges into main. -->
+  <g transform="translate(393 43)">
+    <rect x="4" y="4" width="106" height="66" rx="6" fill="var(--fa-ink)" opacity=".08"/>
+    <rect width="106" height="66" rx="6" class="fa-edge"/>
+    <path d="M1 6a5 5 0 0 1 5-5h94a5 5 0 0 1 5 5v8H1Z" fill="var(--fa-blue)" opacity=".1"/>
+    <path d="M0 15h106" stroke="var(--fa-ink)" stroke-width="1.35"/>
+    <circle cx="8" cy="7.5" r="1.8" fill="var(--fa-blue)"/><circle cx="14" cy="7.5" r="1.8" fill="var(--fa-teal)"/>
+    <path d="M24 7.5h23" stroke="var(--fa-wire)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M10 49h86" stroke="var(--fa-ink)" stroke-width="1.7" fill="none"/>
+    <path d="M18 49c14 0 12-19 27-19h16c14 0 13 19 27 19" stroke="var(--fa-blue)" stroke-width="1.9" fill="none"/>
+    <g fill="var(--fa-bg)" stroke-width="1.9">
+      <circle cx="18" cy="49" r="4" stroke="var(--fa-ink)"/><circle cx="53" cy="49" r="4" stroke="var(--fa-ink)"/>
+      <circle cx="45" cy="30" r="4" stroke="var(--fa-blue)"/><circle cx="61" cy="30" r="4" stroke="var(--fa-blue)"/>
+      <circle cx="88" cy="49" r="4.3" stroke="var(--fa-teal)"/>
+    </g>
+    <g class="fa-result" style="--event:fa-merge">
+      <circle cx="98" cy="6" r="14" fill="var(--fa-bg)"/>
+      <use href="#fab-check" transform="translate(98 6) scale(1.9)"/>
+    </g>
+    <use href="#fab-jack" x="52" y="66" color="var(--fa-blue)"/>
+  </g>
+
+  <!-- The CD runner delivers configuration to the network. -->
+  <g transform="translate(445 176) scale(.86)">
     <path d="M-68 88 0 53l68 35-68 35Z" fill="var(--fa-ink)" opacity=".08"/>
     <path d="M-68 80 0 46l68 34v6L0 120l-68-34Z" class="fa-edge" style="fill:var(--fa-soft)"/>
     <path d="M-68 80 0 114l68-34M0 114v6" class="fa-edge" style="fill:none"/>
@@ -150,11 +218,33 @@
     <path d="M-10 10 0 5l10 5-10 5Z" fill="var(--fa-blue)"/>
     <path d="M13 111l13-6" stroke="var(--fa-teal)" stroke-width="2" stroke-linecap="round"/>
   </g>
-  <g transform="translate(196 236) scale(1.15)" color="var(--fa-teal)">
+  <g transform="translate(204 228)" color="var(--fa-teal)">
     <use href="#fab-device"/>
     <g stroke="var(--fa-wire)" fill="var(--fa-bg)" stroke-width="1.1" stroke-linecap="round">
       <path d="M12 12v15q0 3-3 6l-3 3m28-24v24m22-24v24m22-24v15q0 3 3 6l3 3" fill="none"/>
       <circle cx="6" cy="36" r="2"/><circle cx="34" cy="36" r="2"/><circle cx="56" cy="36" r="2"/><circle cx="84" cy="36" r="2"/>
     </g>
+  </g>
+
+  <!-- Read-only post-check, reported to Git as a status. -->
+  <g transform="translate(17 194)">
+    <rect x="4" y="5" width="115" height="76" rx="6" fill="var(--fa-ink)" opacity=".08"/>
+    <rect width="115" height="76" rx="6" class="fa-edge"/>
+    <path d="M0 21h115" stroke="var(--fa-ink)" stroke-width="1.35"/>
+    <path d="M1 6q0-5 5-5h103q5 0 5 5v14H1Z" fill="var(--fa-teal)" opacity=".1"/>
+    <text x="57.5" y="15" font-size="12">leaf-01</text>
+    <g text-anchor="start" font-size="12.5">
+      <text x="11" y="42" fill="var(--fa-blue)">Git</text><text x="11" y="62" fill="var(--fa-teal)">Live</text>
+      <text x="52" y="42">120</text>
+    </g>
+    <path d="M83 38h4v20h-4M87 48h11" stroke="var(--fa-wire)" stroke-width="1.4" fill="none"/>
+    <path d="M56 58h14" stroke="var(--fa-wire)" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5"/>
+    <circle cx="100" cy="48" r="8.8" fill="var(--fa-bg)" stroke="var(--fa-wire)"/>
+    <g class="fa-result" style="--event:fa-verify">
+      <rect x="51" y="50" width="25" height="16" fill="var(--fa-bg)"/>
+      <text x="52" y="62" text-anchor="start" font-size="12.5">120</text>
+      <use href="#fab-check" transform="translate(100 48) scale(1.4)"/>
+    </g>
+    <use href="#fab-jack" x="58" y="0" color="var(--fa-teal)"/>
   </g>
 </svg>

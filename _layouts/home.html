@@ -7,7 +7,10 @@ layout: default
     <h1>{{ page.heading | escape }} <span>{{ page.subheading | escape }}</span></h1>
     {{ content }}
   </div>
-  <div class="diagram" aria-hidden="true">{% include topology.svg %}</div>
+  <div class="diagram">
+    {% include topology.svg %}
+    <button class="flow-toggle" type="button" aria-label="Pause network change animation" title="Pause animation" hidden></button>
+  </div>
 </section>
 {% assign notes = site.pages | where: 'layout', 'note' | sort: 'posted', 'first' | reverse %}
 {% assign older = notes | where_exp: 'item', "item.tags contains 'old'" | sort: 'order' %}

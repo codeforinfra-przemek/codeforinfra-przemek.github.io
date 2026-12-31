@@ -12,6 +12,16 @@
     paint(root.dataset.theme !== 'dark');
     try{localStorage.setItem('cfi-theme',root.dataset.theme)}catch(e){}
   };
+  const flow = document.querySelector('.flow-toggle');
+  if (flow) {
+    flow.hidden = false;
+    flow.onclick = function(){
+      const paused = flow.parentElement.classList.toggle('paused');
+      const action = paused ? 'Resume' : 'Pause';
+      flow.setAttribute('aria-label',action + ' network change animation');
+      flow.title = action + ' animation';
+    };
+  }
   function archive(){
     const search = document.querySelector('#query');
     if(!search) return;
