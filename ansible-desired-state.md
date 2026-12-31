@@ -1,69 +1,26 @@
 ---
-layout: default
-title: "Ansible desired state – controller configuration as code"
+layout: note
+title: Managing Ansible Controller as code
+summary: How I moved a backup job, its inventory and two schedules from the UI into Git.
+tags: [Ansible, old]
+order: 1
 permalink: /ansible-desired-state.html
 ---
 
-[← Back to index](/)
+{% raw %}
+I had a backup job in Ansible Automation Platform. Its inventory, credentials, job template and two daily schedules all lived in the controller. To review a change, I had to open each object in the browser.
 
-# Ansible desired state – controller configuration as code
+I wanted to be able to review the same setup in a Git diff and reproduce it on a second controller. I started by reading the existing objects through the API. Then I converted their settings into YAML and used a playbook to apply them.
 
-Most people first learn Ansible Automation Platform (AAP) through the GUI:  
-create a project, define an inventory, add credentials, build a job template, click **Launch**.
+The examples below use the collection names from the original setup. Check the [AAP configuration roles](https://github.com/redhat-cop/infra.aap_configuration/tree/devel/roles) against your controller version. Credential definitions can live in Git while the secret values stay in a vault.
 
-This works great for exploration, but it does not scale:
+## What “desired state” means here
 
-- no code review,
-- no clear history of who changed what,
-- no easy way to recreate the same automation in another environment.
+If a schedule changes in the UI, the version in the repository still describes the configuration I intend to keep. A reconciliation run can compare the two and apply the declared settings. For comparison, Ansible also has a [Windows DSC integration](https://docs.ansible.com/projects/ansible/latest/os_guide/windows_dsc.html).
 
-This article shows how to take **existing GUI-based automation** and turn it into **desired state configuration** for the Ansible Controller itself, using:
+## From the GUI to a playbook
 
-- a **Git repository** as the source of truth,
-- the `infra.controller_configuration` / `redhat_cop.controller_configuration` collection to manage controller objects as code. :contentReference[oaicite:0]{index=0}  
-
-The result is **Infrastructure-as-Code (IaC)** for your automation platform: projects, job templates, inventories, credentials and schedules all live in Git and are reconciled to the Controller.
-
-Sources:
-- https://github.com/redhat-cop/infra.aap_configuration/tree/devel/roles
-- https://docs.ansible.com/projects/ansible/latest/os_guide/windows_dsc.html
----
-
-## Desired state in Ansible vs DSC
-
-In the Windows world, *Desired State Configuration (DSC)* is a PowerShell-based framework that lets you describe how a machine should look and then enforces that state. Ansible integrates with DSC through the `ansible.windows.win_dsc` module. :contentReference[oaicite:1]{index=1}  
-
-Ansible itself is also “desired state oriented”:
-
-- each task describes **how a resource should look**,  
-- modules are **idempotent** (they do nothing if the desired state already matches reality).
-
-What we are doing here is extending that idea to the **Ansible Automation Platform controller**:
-
-> The controller (AWX / AAP) is just another system whose configuration  
-> (projects, job templates, credentials, schedules, inventories) should be managed as code.
-
----
-
-## From GUI to desired state
-
-I started with a real automation use case:
-
-- a project that runs a backup playbook,
-- an inventory with a few hosts (backup server, primary system, repository server),
-- multiple credentials,
-- a job template,
-- two schedules that run the backup daily.
-
-All of this was originally created via the AAP GUI.
-
-The migration path was:
-
-1. **Explore existing objects using the controller’s REST API.**  
-2. **Translate those objects into YAML files** that express the desired state.  
-3. Use the `infra.controller_configuration` collection to **apply the YAML as code** to the controller. :contentReference[oaicite:2]{index=2}  
-
----
+For this job, the order matters. Define the credential references, hosts and project before creating the template that depends on them. Create the schedules once the template exists.
 
 ## Repository structure for controller desired state
 
@@ -84,26 +41,32 @@ A simplified directory layout looks like this:
 ├── backup_config_sync.yml
 └── sync_controller.yml
 ```
-collections/requirements.yml – collections for controller configuration (e.g. ansible.controller, infra.controller_configuration). 
-config/*.yml – desired state for controller objects (credentials, inventory, projects, job templates, schedules).
-backup_job.yml – playbook that actually performs the backup (runs on managed hosts).
-backup_config_sync.yml / sync_controller.yml – playbooks that apply the controller config-as-code.
+
+`collections/requirements.yml` – collections for controller configuration (e.g. ansible.controller, infra.controller_configuration). 
+
+`config/*.yml` – desired state for controller objects (credentials, inventory, projects, job templates, schedules).
+
+`backup_job.yml` – playbook that actually performs the backup (runs on managed hosts).
+
+`backup_config_sync.yml` / `sync_controller.yml` – playbooks that apply the controller config-as-code.
 
 ### Collections requirements
 collections/requirements.yml:
-```
+
+```yaml
 ---
 collections:
   - name: ansible.controller         # or awx.awx, depending on platform
   - name: infra.controller_configuration
     # or: redhat_cop.controller_configuration
 ```
-Install them with:
-  ansible-galaxy collection install -r collections/requirements.yml
+
+Install the collections with `ansible-galaxy collection install -r collections/requirements.yml`.
 
 ### Describing credentials as desired state
 Instead of creating credentials manually in the UI, we define them in config/credentials.yml:
-```
+
+```yaml
 ---
 controller_credentials:
   - name: "ACME | Backup Server | svc_backup"
@@ -124,14 +87,13 @@ controller_credential_input_sources:
       object_query_format: "Exact"
     state: present
 ```
-Key points:
-- controller_credentials defines the credential object in the controller.
-- controller_credential_input_sources shows how to populate the password from an external secrets source (for example a vault integration exposed as a credential in the controller).
-- Everything is versioned in Git, reviewed via pull requests, and can be reproduced in another controller.
+
+The `controller_credentials` entry defines the credential object. Its password comes from a separate vault integration through `controller_credential_input_sources`. A reviewer can inspect that link without seeing the password.
 
 ### Inventory and hosts as code
 config/inventory.yml contains both the inventory and hosts:
-```
+
+```yaml
 ---
 controller_inventories:
   - name: "ACME | backup_targets"
@@ -171,13 +133,13 @@ controller_hosts:
       ansible_connection: "local"
       ansible_user: "automation"
 ```
-Now:
-- adding a new host is a Git change, not a click in the GUI,
-- differences between environments (lab / staging / prod) can be handled via branches or overlays.
+
+To add a new host I edit the inventory in Git. I can use overlays for differences between the lab and production.
 
 ### Projects as code
 config/projects.yml:
-```
+
+```yaml
 ---
 controller_projects:
   - name: "ACME | backup_automation"
@@ -200,7 +162,8 @@ controller_projects:
 ### Job templates as desired state
 The core of the automation is a job template that runs backup_job.yml.
 config/job_templates.yml:
-```
+
+```yaml
 ---
 controller_templates:
   - name: "ACME | Backup | copy_data_to_backup"
@@ -216,14 +179,13 @@ controller_templates:
     verbosity: 1
     state: present
 ```
-This replaces manual GUI configuration with a precise, repeatable definition of:
-- which project and playbook to use,
-- which inventory and credentials to attach,
-- which execution environment to run in.
+
+I can now review the project, playbook, inventory, credentials and execution environment together in a single file.
 
 ### Schedules as desired state
-Finally, we define controller schedules in config/schedules.yml:
-```
+The original job had two schedules. Here is a shortened example showing just one of them in `config/schedules.yml`.
+
+```yaml
 ---
 controller_schedules:
   - name: "Backup job – daily"
@@ -235,13 +197,13 @@ controller_schedules:
 ```
 
 The rrule field uses standard iCalendar RRULE syntax, which makes it easy to reason about frequency and start times.
-If the schedule needs to change (time, interval, frequency), the modification is a Git diff, not an ad-hoc click in the UI.
+Moving the backup window now produces a diff that someone else can review before I apply it.
 
 ### The controller configuration playbook
 
-All of these YAML files are consumed by a single playbook that applies the desired state to the controller.
-sync_controller.yml
-```
+A single playbook, `sync_controller.yml`, loads the YAML files and applies the desired state to the controller.
+
+```yaml
 ---
 - name: Synchronise Ansible Controller configuration with desired state
   hosts: localhost
@@ -263,51 +225,28 @@ sync_controller.yml
     - role: infra.controller_configuration.dispatch
       # or: redhat_cop.controller_configuration.dispatch
 ```
-Running the playbook:
-  `ansible-playbook -i localhost, sync_controller.yml  # personaly i runned it from portal using predefinde in comapny job`
 
-- Re-using the same desired state repo
-- Because everything is in code, re-using the same repo across environments is straightforward:
-- Same repo, different inventories – use different branches, or different config/inventory.yml files per environment.
-- Same structure, different secrets – credentials are defined structurally in Git, but sensitive values are sourced from a vault or separate secret store.
-- Promotion flow – changes are developed and tested in a non-production controller, then promoted to production via Git branches and the same sync_controller.yml playbook.
+I ran this through a predefined job in our automation portal. With access to a test controller configured, the equivalent command is `ansible-playbook -i localhost, sync_controller.yml`.
 
-### Exploring existing GUI automation via the API
+## Reading an existing controller
 
-If you already have automation created in the GUI, the easiest way to convert it to desired state is:
-Open the GUI and navigate to the object (credential, project, job template, etc.).
-Look at the URL to find its numeric ID, for example:
-https://aap.example.com/#/credentials/42/details
-Use the controller API to view the JSON representation:
-https://aap.example.com/api/v2/credentials/42/
-Copy the relevant fields (name, organization, type, SCM URL, playbook name, etc.) into the corresponding YAML file in the config repo.
-The API endpoints you will use most often are:
-  /api/v2/inventories/
-  /api/v2/credentials/
-  /api/v2/projects/
-  /api/v2/job_templates/
-  /api/v2/workflow_job_templates/
+I start with the object ID in the controller UI and inspect its API representation. For a credential with ID 42, the path is `/api/v2/credentials/42/`. Controller versions can use different base paths.
 
-This is often the most practical way to reverse-engineer GUI-created automation into a clean desired state configuration.
+I used these endpoints to look up the related objects.
 
-### Why this matters
+```text
+/api/v2/inventories/
+/api/v2/credentials/
+/api/v2/projects/
+/api/v2/job_templates/
+/api/v2/workflow_job_templates/
+```
 
-Moving controller configuration to desired state (configuration as code) unlocks:
+For each object, I keep the fields that express the intended configuration, such as the organization, repository URL and playbook name. I leave out generated identifiers and runtime state. A second controller may assign entirely different IDs.
 
-Git history – every change to automation is documented.
+## What I would review
 
-Code review – changes go through pull requests instead of “click ops”.
+For the backup job, I would check the target inventory, which credential the job resolves, and both schedules. I would then run the configuration playbook again on a test controller to see whether it still proposes changes.
 
-Reproducibility – you can rebuild a controller, or create a new one, purely from code.
-
-Multi-environment consistency – dev / test / prod controllers stay aligned.
-
-Disaster recovery – the controller config becomes part of your standard backup and recovery processes. 
-redhat.com
-+1
-
-This approach keeps the fast feedback of the GUI for experimentation, while promoting stable automation into a proper Infrastructure-as-Code workflow once you are happy with it.
-
-
-
-
+A clean second run only tells me about the controller configuration. I would still check a real job result before relying on the backup.
+{% endraw %}

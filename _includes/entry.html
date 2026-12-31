@@ -1,0 +1,9 @@
+    <article class="entry" data-topics="{{ item.tags | join: '|' | escape }}">
+      <div>
+        {% if item.posted %}<div class="dateline"><time datetime="{{ item.posted | date_to_xmlschema }}">{{ item.posted | date: "%-d %B %Y" }}</time>{% if item.demo %}<span>Interactive demo</span>{% endif %}</div>{% endif %}
+        <h3><a href="{{ item.url | relative_url }}">{{ item.title | escape }}</a></h3>
+        <p>{{ item.summary | escape }}</p>
+      </div>
+      <div class="tags">{% for tag in item.tags %}<span{% if tag == 'old' %} class="old"{% endif %}>{{ tag | escape }}</span>{% endfor %}</div>
+      <span class="arr" aria-hidden="true">→</span>
+    </article>

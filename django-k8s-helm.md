@@ -1,40 +1,19 @@
 ---
-layout: default
-title: "Django / Kubernetes / Helm"
+layout: note
+title: Deploying Django with Helm
+summary: How a container image, a values file and a Helm template fit together in a Kubernetes deployment.
+tags: [Kubernetes, Helm, Django, old]
+order: 3
 permalink: /django-k8s-helm.html
+repo: https://github.com/codeforinfra-przemek/djnago-k8s
 ---
 
-[← Back to index](/)
+{% raw %}
+I wanted to take the same Django image from a local Docker run to a Kubernetes deployment. The parts I wanted to change between environments were the image tag, replica count and how the service was exposed.
 
-# Django / Kubernetes / Helm
-
-> **Repo:** [codeforinfra-przemek/djnago-k8s](https://github.com/codeforinfra-przemek/djnago-k8s)  
-> **Stack:** Django · Docker · Kubernetes · Helm  
-
-This project demonstrates how to take a small Django application and treat it as a **first-class cloud-native service**:
-
-- containerized with Docker,
-- deployed to a Kubernetes cluster,
-- packaged and configured via Helm charts.
-
-The goal is to have a **repeatable deployment** for a Django app that can be installed, configured and upgraded just like any other modern microservice.
-
----
-
-## What this project shows
-
-From a hiring manager’s perspective, this project is about:
-
-- going beyond “Django on localhost” into **production-style deployment**,
-- understanding how to wrap an app in a **Docker image**,
-- using **Kubernetes resources** (Deployment, Service, Ingress, ConfigMap/Secret),
-- and managing everything through **Helm** so the app can be installed with a single command.
-
----
+The commands use the spelling `djnago-k8s` to match the repository name. The chart and image references below are illustrative.
 
 ## Architecture overview
-
-At a high level, the architecture is:
 
 - **Django app** (WSGI)  
   packaged into a Docker image and exposed on port 8000 inside the container.
@@ -47,21 +26,9 @@ At a high level, the architecture is:
 - **Helm chart**  
   provides templated manifests and configuration via `values.yaml`.
 
-The GitHub repo contains:
-
-- Django project code,
-- Dockerfile for building the image,
-- Kubernetes / Helm manifests for deploying it to a cluster.
-
----
-
 ## Django application and container image
 
-The Django part is intentionally simple: enough to show:
-
-- URL routing,
-- basic views,
-- health-check style endpoint (useful for Kubernetes liveness/readiness probes).
+The Django example needs URL routing, a few views and a health endpoint that Kubernetes can probe.
 
 A typical `Dockerfile` for this style of project looks like:
 
@@ -92,8 +59,10 @@ EXPOSE 8000
 
 CMD ["gunicorn", "project.wsgi:application", "--bind", "0.0.0.0:8000"]
 ```
+
 This gives you a single image that can run:
-```
+
+```bash
 docker build -t djnago-k8s:local .
 docker run -p 8000:8000 djnago-k8s:local
 ```
@@ -101,7 +70,8 @@ docker run -p 8000:8000 djnago-k8s:local
 ### Kubernetes manifests via Helm
 Instead of hand-writing raw Kubernetes YAML for every environment, the project uses Helm to define a small chart.
 A simplified values.yaml might look like this:
-```
+
+```yaml
 image:
   repository: ghcr.io/codeforinfra-przemek/djnago-k8s
   tag: "v0.1.0"
@@ -131,8 +101,10 @@ resources:
     cpu: "500m"
     memory: "512Mi"
 ```
+
 And a minimal Helm template for the Deployment:
-```
+
+```yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -162,41 +134,49 @@ spec:
               path: /health/
               port: 8000
 ```
-In the real repo, the exact filenames and chart structure may differ – but the idea is the same:
-values define configuration, templates define how that configuration becomes Kubernetes objects.
+
+The chart needs named helpers for `djnago-k8s.name` and `djnago-k8s.fullname`. The two lines I check first in a rendered Deployment are the replica count and the full image name.
 
 ### Local development vs cluster deployment
-The repo is designed so that:
+The two workflows share a container image.
+
 - You can run Django locally using Docker (or directly with manage.py runserver).
 - You can deploy the same app to Kubernetes with a single Helm command.
 
-Example workflow:
-1. Build and push the Docker image:
-```
+#### 1. Build and push the Docker image
+
+```bash
 docker build -t ghcr.io/codeforinfra-przemek/djnago-k8s:v0.1.0 .
 docker push ghcr.io/codeforinfra-przemek/djnago-k8s:v0.1.0
 ```
-2. Deploy to Kubernetes using Helm:
-```
+
+#### 2. Deploy to Kubernetes using Helm
+
+```bash
 helm upgrade --install djnago-k8s ./chart \
   --namespace web \
   --create-namespace \
   --values values.yaml
 ```
-3.Check that pods are running:
-```
+
+#### 3. Check pods and services
+
+```bash
 kubectl get pods -n web
 kubectl get svc -n web
 ```
-4. If ingress is enabled, add an /etc/hosts entry for local testing, or use your cluster’s ingress domain.
+
+If ingress is enabled, add an `/etc/hosts` entry for local testing, or use your cluster’s ingress domain.
 
 ### Configuration and secrets
-The project follows standard Kubernetes best practices:
+I keep configuration separate from the container image.
+
 - Configuration (Django settings like debug flags, allowed hosts, etc.) can be set via environment variables in values.yaml and injected into the pod via env.
-- Secrets (DB passwords, API keys) should be stored as Kubernetes Secrets and referenced from Helm values, rather than hard-coded.
+- I reference an existing Kubernetes Secret by name and keep passwords and API keys out of the committed values file.
 
 Example snippet for environment variables:
-```
+
+```yaml
 env:
   - name: DJANGO_SETTINGS_MODULE
     value: "project.settings"
@@ -206,10 +186,12 @@ env:
     value: "0"
 ```
 
-  --restart=Never \
-  -it --rm -- sh
+### Service lookup
 
-# inside the pod
+With the service running, these are the two checks I use from a diagnostic pod that has `nslookup` and `curl` installed. Adjust the service name and namespace to match the release.
+
+```bash
 nslookup djnago-k8s.web.svc.cluster.local
 curl -v http://djnago-k8s.web.svc.cluster.local
 ```
+{% endraw %}

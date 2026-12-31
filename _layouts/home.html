@@ -1,0 +1,37 @@
+---
+layout: default
+---
+<section class="hero">
+  <div class="copy">
+    <p class="byline">{{ site.author }}</p>
+    <h1>{{ page.heading | escape }} <span>{{ page.subheading | escape }}</span></h1>
+    {{ content }}
+  </div>
+  <div class="diagram" aria-hidden="true">{% include topology.svg %}</div>
+</section>
+{% assign notes = site.pages | where: 'layout', 'note' | sort: 'posted', 'first' | reverse %}
+{% assign older = notes | where_exp: 'item', "item.tags contains 'old'" | sort: 'order' %}
+{% assign topics = notes | map: 'tags' | join: ',' | split: ',' | uniq | sort_natural %}
+<section id="articles" class="archive" aria-labelledby="archive-title">
+  <div class="section-top">
+    <h2 id="archive-title">Articles <span id="total" aria-live="polite">{{ notes.size }}</span></h2>
+    <label class="find" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+      <input id="query" type="search" placeholder="Search articles" aria-label="Search articles by title, topic or summary" autocomplete="off">
+    </label>
+  </div>
+  <div class="filters" role="group" aria-label="Filter articles" hidden>
+    <button data-filter="" aria-pressed="true">All</button>
+    {% for topic in topics %}{% unless topic == "old" %}<button data-filter="{{ topic | escape }}" aria-pressed="false">{{ topic | escape }}</button>{% endunless %}{% endfor %}
+    {% if older.size > 0 %}<button data-filter="old" aria-pressed="false">old</button>{% endif %}
+  </div>
+  <div class="rows">
+    {% for item in notes %}{% unless item.tags contains 'old' %}
+      {% include entry.html %}
+    {% endunless %}{% endfor %}
+    {% for item in older %}
+      {% include entry.html %}
+    {% endfor %}
+  </div>
+  <p class="none" hidden>No matching articles. <button id="reset">Clear filters</button></p>
+</section>

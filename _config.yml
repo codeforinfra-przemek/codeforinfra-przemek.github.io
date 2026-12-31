@@ -1,12 +1,12 @@
-# theme: jekyll-theme-minimal
-
-title: "Przemysław Majdański"
-description: "Starting each new day with new technology and a problem that I see for the first time in my eyes, enjoying learning new solutions, not afraid to make mistakes, ruthless to my monitor if the problem still appears on 235 lines of code."
-
+title: CodeForInfra
+author: Przemysław Majdański
+description: "Notes on network automation, software and infrastructure by Przemysław Majdański."
+url: "https://codeforinfra-przemek.github.io"
+baseurl: ""
 github_username: codeforinfra-przemek
-
-remote_theme: pages-themes/modernist@v0.2.0
-plugins:
-- jekyll-remote-theme # add this line to the plugins list if you already have one
-
-theme: jekyll-theme-modernist
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  hard_wrap: false
+exclude: [az104_automation.md, az_104_Identitiesandgovermance.md, az_104_backup_recovry.md, az_104_deployandmanageresources.md, az_104_impplementandmaintainstorage.md, az_104_monitoring.md, az_104_virtualnetwork.md, devops_cicd.md, devops_coreconcepts.md, devops_docker.md, devops_docker_deepdive.md, devops_git_deepdive.md, devops_sourcecontrol.md, devops_terraform.md, k8s_cluster.md, k8s_fundaments.md, k8s_instalation.md, k8s_manage_api_pods, k8s_managin_pods.md, k8s_managing_controllers_deploymants.md, k8s_network_services_ingress.md, k8s_storage_scheduling.md, k8s_workingwithcluster.md, _study, _templates, _checks, _preview, README.md, Gemfile, Gemfile.lock, vendor, node_modules]

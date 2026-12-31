@@ -1,0 +1,9 @@
+{% if page.demo %}
+<figure class="demo" id="demo">
+  <div class="demo-top">
+    <strong>{{ page.demo_title | default: 'Live example' | escape }}</strong>
+    <a href="{{ page.demo | relative_url | escape }}" target="_blank" rel="noopener noreferrer">Open separately ↗</a>
+  </div>
+  <iframe src="{{ page.demo | relative_url | escape }}" title="{{ page.demo_title | default: 'Live example' | escape }}" loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer" width="100%" height="420"></iframe>
+</figure>
+{% endif %}

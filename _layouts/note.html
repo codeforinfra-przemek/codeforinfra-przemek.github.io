@@ -1,0 +1,23 @@
+---
+layout: default
+---
+<article class="page">
+  <a class="back" href="{{ '/' | relative_url }}#articles">← All articles</a>
+  <header class="posthead">
+    <div class="tags">{% for tag in page.tags %}<a href="{{ '/' | relative_url }}#tag={{ tag | url_encode }}">{{ tag | escape }}</a>{% endfor %}</div>
+    <h1>{{ page.title | escape }}</h1>
+    <p>{{ page.summary | escape }}</p>
+    {% if page.posted %}<div class="dateline"><time datetime="{{ page.posted | date_to_xmlschema }}">{{ page.posted | date: "%-d %B %Y" }}</time></div>{% endif %}
+    {% if page.demo %}<a class="format" href="#demo">Try the demo ↓</a>{% endif %}
+    {% if page.video %}<a class="format" href="{{ page.video | escape }}">Watch the video ↗</a>{% endif %}
+    {% if page.repo %}<a class="format" href="{{ page.repo | escape }}">Source code ↗</a>{% endif %}
+    {% if page.audio %}<audio controls preload="none" src="{{ page.audio | relative_url | escape }}"></audio>{% endif %}
+  </header>
+  <div class="prose">{{ content }}</div>
+  <div class="share">
+    <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ page.url | absolute_url | url_encode }}" target="_blank" rel="noopener noreferrer">Share on LinkedIn ↗</a>
+    <button id="copy-link" type="button" hidden>Copy link</button>
+    <span role="status" id="link-status"></span>
+  </div>
+  <div class="end"><a href="{{ '/' | relative_url }}#articles">← All articles</a> <a href="{{ '/about.html' | relative_url }}">About the author →</a></div>
+</article>
