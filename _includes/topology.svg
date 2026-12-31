@@ -59,7 +59,7 @@
     </g>
     <!-- One application container. The three faces use the same local accent. -->
     <g id="fab-box" stroke-linejoin="round" stroke-linecap="round">
-      <path class="fa-edge" d="M0 0l28 14v31L0 59l-28-14V14Z"/>
+      <path fill="var(--fa-bg)" stroke="var(--fa-ink)" stroke-width="1.45" d="M0 0l28 14v31L0 59l-28-14V14Z"/>
       <path d="M0 0l28 14L0 28l-28-14Z" fill="currentColor" opacity=".1"/>
       <path d="M0 28l28-14v31L0 59Z" fill="currentColor" opacity=".24"/>
       <path d="M0 28l-28-14v31L0 59Z" fill="currentColor" opacity=".055"/>
